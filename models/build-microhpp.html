@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important} img{max-width:100%}</style>
+<title>Микро ГЭС кур</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: kiosk for a tablet, same family as «Капталды эсепте» — live river-to-village scene on the left, big touch controls on the right; stacks on phones.
+   Single light look on purpose, matching the poster series. Three languages: KY / RU / EN. */
+:root{
+  --paper:#F5F3EE; --panel:#E8E4DA; --ink:#1C1F23; --ink-2:#3A3D41; --muted:#56595D; --rule:#C9C4B8;
+  --water:#2E6684; --water-soft:#9DBACB; --volt:#E0A458; --volt-ink:#8A5A1E; --bad:#9E3B26; --sky:#EEF0EE; --hill:#E2DCCD;
+  --f-display:'Unbounded', 'Arial Black', sans-serif; --f-body:'Golos Text', 'Segoe UI', system-ui, sans-serif; --f-mono:'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme:light;
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 28px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px}
+header > div:first-child{min-width:0;flex:1 1 420px}
+h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(30px,4.2vw,50px);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.eyebrow{font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{margin:6px 0 0;color:var(--ink-2);max-width:62ch}
+.lang{display:flex;gap:6px}
+.lang button{font:inherit;font-family:var(--f-mono);font-weight:500;font-size:15px;letter-spacing:.06em;min-width:64px;min-height:48px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+
+.stage{display:flex;flex-direction:column;gap:14px;min-width:0}
+.scene{position:relative;background:var(--sky);border:1px solid var(--rule);overflow:hidden}
+.scene svg{display:block;width:100%;height:auto}
+.readout{position:absolute;top:14px;right:14px;background:var(--paper);border:2px solid var(--ink);padding:10px 16px 12px;display:flex;flex-direction:column;gap:2px;min-width:180px;max-width:46%}
+.readout .lbl{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.readout .val{font-family:var(--f-display);font-weight:700;font-size:50px;line-height:1;font-variant-numeric:tabular-nums;color:var(--volt-ink)}
+.readout .val small{font-size:22px;margin-left:6px}
+.chip{display:inline-block;align-self:flex-start;margin-top:6px;padding:4px 10px;font-weight:600;font-size:15px;background:var(--volt);color:var(--ink)}
+.chip.none{background:var(--bad);color:#fff}
+@media (max-width:560px){.readout{position:static;border-width:0 0 2px;min-width:0;max-width:none}}
+
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile .k{font-size:13px;color:var(--muted);line-height:1.3}
+.tile .v{font-family:var(--f-mono);font-weight:500;font-size:20px;font-variant-numeric:tabular-nums}
+.turbine{font-size:15px;color:var(--ink-2)}
+.turbine b{color:var(--ink)}
+.verdict{font-size:20px;line-height:1.4;font-weight:500;min-height:4.2em;text-wrap:pretty}
+.chain{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:15px}
+.chain .bar{height:18px;background:var(--panel);position:relative}
+.chain .bar span{position:absolute;inset:0 auto 0 0;transition:width .35s ease}
+.chain .num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink-2);min-width:8ch;text-align:right}
+
+.controls{background:var(--panel);padding:20px 20px 22px;display:flex;flex-direction:column;gap:18px}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctl label,.ctl .name{font-weight:600;font-size:18px}
+.ctl output{font-family:var(--f-mono);font-weight:500;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl .hint{font-size:14px;color:var(--muted);line-height:1.35}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;background:var(--rule)}
+input[type=range]::-moz-range-track{height:10px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--ink);border:4px solid var(--paper);margin-top:-13px}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--ink);border:4px solid var(--paper)}
+input[type=range]:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.presets button,.reset{font:inherit;font-weight:600;min-height:48px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;padding:8px 10px;text-align:left;font-size:15px;line-height:1.25}
+.presets button small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.reset{background:transparent;border-color:var(--rule);font-weight:500;text-align:center}
+.presets button:focus-visible,.reset:focus-visible,.lang button:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+
+details{border-top:1px solid var(--rule);padding-top:12px;font-size:15px;color:var(--ink-2)}
+summary{cursor:pointer;font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6A4512;min-height:32px}
+details .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:8px}
+.formula{font-family:var(--f-mono);font-size:14px;background:var(--panel);padding:10px 12px;overflow-x:auto;white-space:nowrap;margin-bottom:8px}
+table{border-collapse:collapse;font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:4px 6px;text-align:left}
+th{border-bottom:1px solid var(--ink);font-weight:500}
+footer{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@keyframes flow{to{stroke-dashoffset:-40}}
+#pipeWater,#riverUp,#riverDown,#riverAfter,#tail,#canal{animation:flow var(--dur,1s) linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#rotor{transform-box:fill-box;transform-origin:center;animation:spin var(--spin,2s) linear infinite}
+#rotor.stopped{animation:none}
+@media (prefers-reduced-motion:reduce){#pipeWater,#riverUp,#riverDown,#riverAfter,#tail,#canal,#rotor{animation:none}.chain .bar span{transition:none}}
+</style>
+</head>
+<body><a href="/#models" id="bk" style="display:block;padding:12px 18px;background:#06323a;color:#fff;font:600 15px/1.3 'IBM Plex Sans','Segoe UI',Arial,sans-serif;text-decoration:none">← kanetova.kg</a>
+<script>(function(){var l=(location.search.match(/lang=(ru|ky|en)/)||[])[1]||"ru";document.documentElement.lang=l;document.getElementById("bk").href=l=="ru"?"/#models":"/"+l+".html#models"})()</script>
+
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow" data-i18n="eyebrow">Дарыялардын энергиясы · интерактив</div>
+      <h1 data-i18n="title">Микро ГЭС кур</h1>
+      <p class="lead" data-i18n="lead">Дарыяны, бийиктикти жана түтүктү тандап, кичинекей ГЭС канча үйдү жарык кыла аларын билиңиз.</p>
+    </div>
+    <div class="lang" role="group" aria-label="Тил · Язык · Language">
+      <button type="button" id="lang-ky" data-lang="ky" aria-pressed="true">КЫР</button>
+      <button type="button" id="lang-ru" data-lang="ru" aria-pressed="false">РУС</button>
+      <button type="button" id="lang-en" data-lang="en" aria-pressed="false">ENG</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage" data-i18n-label="stageLbl" aria-label="ГЭС жана эсептин жыйынтыгы">
+      <div class="scene">
+        <svg viewBox="0 0 800 440" role="img" aria-labelledby="sceneDesc">
+          <desc id="sceneDesc" data-i18n="sceneDesc">Тоо дарыясы, суу алгыч, басымдуу түтүк, ГЭС имараты жана айыл.</desc>
+          <polygon points="0,440 0,60 90,40 200,92 300,150 420,262 560,346 800,362 800,440" fill="#E2DCCD"/>
+          <polygon points="640,250 800,236 800,362 640,350" fill="#D8D0BD"/>
+          <path id="riverUp" d="M0 72 C40 78 80 86 110 95" fill="none" stroke="#2E6684" stroke-linecap="round" stroke-dasharray="14 6"/>
+          <path id="riverDown" d="M110 95 C180 150 230 230 300 280 S470 360 586 372" fill="none" stroke="#2E6684" stroke-linecap="round" stroke-dasharray="14 6"/>
+          <path id="riverAfter" d="M586 372 C650 380 720 388 800 396" fill="none" stroke="#2E6684" stroke-linecap="round" stroke-dasharray="14 6"/>
+          <path id="canal" d="M112 92 L190 102" fill="none" stroke="#2E6684" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 6"/>
+          <rect x="100" y="84" width="16" height="16" fill="#FFFFFF" stroke="#1C1F23" stroke-width="2"/>
+          <rect x="186" y="96" width="18" height="14" fill="#9DBACB" stroke="#1C1F23" stroke-width="2"/>
+          <line id="pipe" x1="198" y1="108" x2="540" y2="338" stroke="#3A3D41" stroke-linecap="round"/>
+          <line id="pipeWater" x1="198" y1="108" x2="540" y2="338" stroke="#9DBACB" stroke-linecap="round" stroke-dasharray="12 8"/>
+          <path id="tail" d="M584 356 C590 364 590 368 588 372" fill="none" stroke="#2E6684" stroke-width="5" stroke-dasharray="8 6"/>
+          <line x1="204" y1="106" x2="624" y2="106" stroke="#56595D" stroke-width="1.2" stroke-dasharray="5 5"/>
+          <line x1="588" y1="338" x2="624" y2="338" stroke="#56595D" stroke-width="1.2" stroke-dasharray="5 5"/>
+          <line x1="618" y1="106" x2="618" y2="338" stroke="#1C1F23" stroke-width="1.5"/>
+          <line x1="612" y1="106" x2="624" y2="106" stroke="#1C1F23" stroke-width="1.5"/>
+          <line x1="612" y1="338" x2="624" y2="338" stroke="#1C1F23" stroke-width="1.5"/>
+          <text id="hTxt" x="606" y="226" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="500" fill="#1C1F23">H = 60 м</text>
+          <polyline id="wire" points="560,312 600,290 640,272 664,268" fill="none" stroke="#8A5A1E" stroke-width="2"/>
+          <line x1="600" y1="290" x2="600" y2="312" stroke="#1C1F23" stroke-width="2"/>
+          <line x1="640" y1="272" x2="640" y2="294" stroke="#1C1F23" stroke-width="2"/>
+          <path d="M528 360 L528 326 L558 310 L590 326 L590 360 Z" fill="#FFFFFF" stroke="#1C1F23" stroke-width="2"/>
+          <g id="rotor"><circle cx="559" cy="342" r="11" fill="#F5F3EE" stroke="#1C1F23" stroke-width="2"/><path d="M559 331 L559 353 M548 342 L570 342 M551 334 L567 350 M567 334 L551 350" stroke="#1C1F23" stroke-width="2"/></g>
+          <g id="village"></g>
+          <g font-family="Golos Text, sans-serif" font-size="13" fill="#1C1F23">
+            <text id="tIntake" x="70" y="122">суу алгыч</text>
+            <text id="tPipe" x="286" y="156" transform="rotate(34 286 156)" font-weight="600">басымдуу түтүк</text>
+            <text id="tHouse" x="500" y="384">ГЭС имараты</text>
+            <text id="tVillage" x="712" y="248" font-weight="600">айыл</text>
+            <text id="tRiver" x="250" y="300" fill="#2E6684" font-weight="600">дарыя</text>
+          </g>
+        </svg>
+        <div class="readout" aria-live="polite">
+          <span class="lbl" data-i18n="pLbl">Кубаттуулук</span>
+          <span class="val"><span id="pVal">38</span><small id="pUnit">кВт</small></span>
+          <span class="chip" id="pChip">микро ГЭС</span>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><span class="k" data-i18n="tHn">Таза басым</span><span class="v" id="vHn"></span></div>
+        <div class="tile"><span class="k" data-i18n="tQ">Турбинага суу</span><span class="v" id="vQ"></span></div>
+        <div class="tile"><span class="k" data-i18n="tE">Жылдык энергия</span><span class="v" id="vE"></span></div>
+        <div class="tile"><span class="k" data-i18n="tHH">Жетет</span><span class="v" id="vHH"></span></div>
+      </div>
+      <div class="turbine" id="turbine"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="chain">
+        <span data-i18n="c1">Суунун кубаты</span><div class="bar"><span id="b1" style="background:var(--water)"></span></div><span class="num" id="n1"></span>
+        <span data-i18n="c2">Түтүктөн кийин</span><div class="bar"><span id="b2" style="background:var(--water-soft)"></span></div><span class="num" id="n2"></span>
+        <span data-i18n="c3">Электр</span><div class="bar"><span id="b3" style="background:var(--volt)"></span></div><span class="num" id="n3"></span>
+      </div>
+    </section>
+
+    <section class="controls" data-i18n-label="ctlLbl" aria-label="ГЭСтин жөндөөлөрү">
+      <div class="ctl">
+        <div class="ctl-head"><label for="qr" data-i18n="qLbl">Дарыянын суу агымы</label><output id="qrOut" for="qr"></output></div>
+        <input id="qr" type="range" min="10" max="2000" step="10" value="120">
+        <div class="hint" data-i18n="qHint"></div>
+      </div>
+      <div class="ctl">
+        <div class="ctl-head"><label for="eco" data-i18n="eLbl">Дарыяда калтыруу</label><output id="ecoOut" for="eco"></output></div>
+        <input id="eco" type="range" min="0" max="50" step="5" value="20">
+        <div class="hint" data-i18n="eHint"></div>
+      </div>
+      <div class="ctl">
+        <div class="ctl-head"><label for="hg" data-i18n="hLbl">Бийиктиктердин айырмасы</label><output id="hgOut" for="hg"></output></div>
+        <input id="hg" type="range" min="2" max="150" step="1" value="60">
+        <div class="hint" data-i18n="hHint"></div>
+      </div>
+      <div class="ctl">
+        <div class="ctl-head"><label for="len" data-i18n="lLbl">Түтүктүн узундугу</label><output id="lenOut" for="len"></output></div>
+        <input id="len" type="range" min="10" max="1000" step="10" value="250">
+        <div class="hint" data-i18n="lHint"></div>
+      </div>
+      <div class="ctl">
+        <div class="ctl-head"><label for="dia" data-i18n="dLbl">Түтүктүн диаметри</label><output id="diaOut" for="dia"></output></div>
+        <input id="dia" type="range" min="80" max="800" step="10" value="250">
+        <div class="hint" data-i18n="dHint"></div>
+      </div>
+      <div class="ctl">
+        <div class="name" data-i18n="presets">Даяр кырдаалдар</div>
+        <div class="presets">
+          <button type="button" data-p="0"><span data-i18n="p0">Тоо суусу</span><small data-i18n="p0s"></small></button>
+          <button type="button" data-p="1"><span data-i18n="p1">Арык</span><small data-i18n="p1s"></small></button>
+          <button type="button" data-p="2"><span data-i18n="p2">Кыш</span><small data-i18n="p2s"></small></button>
+          <button type="button" data-p="3"><span data-i18n="p3">Ичке түтүк</span><small data-i18n="p3s"></small></button>
+        </div>
+      </div>
+      <button type="button" class="reset" id="reset" data-i18n="reset">Кайра баштоо</button>
+    </section>
+  </div>
+
+  <details>
+    <summary data-i18n="specSum"></summary>
+    <div class="cols">
+      <div>
+        <div class="formula">P = η · ρ · g · Q · Hn</div>
+        <div class="formula">hf = f · (L / D) · v² / 2g,  v = 4Q / πD²</div>
+        <p data-i18n="spec1"></p>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th data-i18n="thT"></th><th data-i18n="thH"></th><th>η</th></tr></thead>
+          <tbody id="turbTable"></tbody>
+        </table>
+        <p data-i18n="spec2"></p>
+      </div>
+    </div>
+  </details>
+
+  <footer><span style="flex:1 1 420px;min-width:0" data-i18n="org"></span><span data-i18n="idle"></span></footer>
+</div>
+
+<script>
+(function(){
+  var I18N = {
+    ky: {
+      docTitle:'Микро ГЭС кур', eyebrow:'Дарыялардын энергиясы · интерактив', title:'Микро ГЭС кур',
+      lead:'Дарыяны, бийиктикти жана түтүктү тандап, кичинекей ГЭС канча үйдү жарык кыла аларын билиңиз.',
+      stageLbl:'ГЭС жана эсептин жыйынтыгы', ctlLbl:'ГЭСтин жөндөөлөрү',
+      sceneDesc:'Тоо дарыясы, суу алгыч, басымдуу түтүк, ГЭС имараты жана айыл.',
+      pLbl:'Кубаттуулук', kw:'кВт', mwh:'МВт·с', ls:'л/с', m:'м', mm:'мм',
+      cls:{none:'энергия жок', pico:'пико ГЭС', micro:'микро ГЭС', mini:'мини ГЭС'},
+      tHn:'Таза басым', tQ:'Турбинага суу', tE:'Жылдык энергия', tHH:'Жетет',
+      homes:function(n){ return '≈'+n+' үйгө'; },
+      turb:'Ылайыктуу турбина:', tn:{pelton:'Пелтон', cross:'Банки (кросс-флоу)', prop:'пропеллердик'},
+      c1:'Суунун кубаты', c2:'Түтүктөн кийин', c3:'Электр',
+      qLbl:'Дарыянын суу агымы', qHint:'Тоо суулары — ондогон л/с, дарыялар — жүздөгөн жана миңдеген. Кышында суу азаят.',
+      eLbl:'Дарыяда калтыруу', eHint:'Экологиялык агым: төмөнкү агымдагы балыктар жана жашоо үчүн суу',
+      hLbl:'Бийиктиктердин айырмасы', hHint:'Суу алгыч менен турбинанын ортосундагы бийиктик айырмасы (басым)',
+      lLbl:'Түтүктүн узундугу', lHint:'Түтүк канчалык узун болсо, сүрүлүүдөн жоготуу ошончолук көп',
+      dLbl:'Түтүктүн диаметри', dHint:'Ичке түтүк арзан, бирок басымды «жеп» коёт',
+      presets:'Даяр кырдаалдар', p0:'Тоо суусу', p0s:'60 м, 120 л/с', p1:'Сугат арыгы', p1s:'4 м, 800 л/с', p2:'Кыш', p2s:'суу аз, 40 л/с', p3:'Ичке түтүк', p3s:'диаметри 150 мм', reset:'Кайра баштоо',
+      tIntake:'суу алгыч', tPipe:'басымдуу түтүк', tHouse:'ГЭС имараты', tVillage:'айыл', tRiver:'дарыя',
+      vZero:'Электр жок: түтүктө суунун бүт басымы жоголот. Жоонураак түтүк алыңыз же бийиктикти көбөйтүңүз.',
+      vThin:function(x){ return 'Түтүк өтө ичке: суу басымынын '+x+'% сүрүлүүгө кетет. Түтүк жоон болсо — энергия көп.'; },
+      vEco:'Бардык суу түтүккө алынды — төмөн жакта дарыя кургап калат. Балыктар жана табият үчүн суунун бир бөлүгүн калтырыңыз.',
+      vPico:'Бул пико ГЭС: бир нече үйдү же жайлоону жарыктандырууга, телефон кубаттоого жетет.',
+      vMicro:function(n){ return 'Бул микро ГЭС: анын кубаттуулугу болжол менен '+n+' үйгө жетет — чакан тоолуу айыл.'; },
+      vMini:'Бул мини ГЭС: кубаттуулугу 100 кВттан ашык. Мындай долбоор олуттуу изилдөөнү жана уруксаттарды талап кылат.',
+      specSum:'Адистер үчүн: эсеп кантип түзүлгөн',
+      spec1:'Q — турбинага берилген суу (дарыянын агымы минус экологиялык агым), Hn = Hg − hf — таза басым. Түтүктөгү жоготуу Дарси–Вейсбах формуласы менен, сүрүлүү коэффициенти f = 0,02. ρ = 1000 кг/м³, g = 9,81 м/с².',
+      thT:'Турбина', thH:'Таза басым',
+      spec2:'Жалпы ПАК = турбина × генератор (0,90) × өткөргүч (0,95). Жылдык энергия: жүктөм коэффициенти 0,6 деп алынган. Бир үйгө орточо 0,3 кВт жүк (болжол менен айына 220 кВт·с). Класстар: пико < 5 кВт, микро 5–100 кВт, мини 100–1000 кВт. Модель окуу максатында: чыныгы долбоор гидрологиялык байкоолорду жана геологиялык изилдөөнү талап кылат.',
+      tr:[['Пелтон','≥ 50 м','0,85'],['Банки (кросс-флоу)','10–50 м','0,75'],['Пропеллердик','< 10 м','0,80']],
+      org:'Кыргыз Республикасынын Президентине караштуу Кыргыз Республикасынын Улуттук илимдер академиясынын Аймактык бөлүмүнүн «Энергоресурстар жана геоэкология илимий борбору» мекемеси',
+      idle:'2 мүнөт тийбесе — баштапкы абалга кайтат', dec:','
+    },
+    ru: {
+      docTitle:'Построй микро-ГЭС', eyebrow:'Энергия рек · интерактив', title:'Построй микро-ГЭС',
+      lead:'Выберите речку, перепад высот и трубу — и узнайте, сколько домов сможет осветить маленькая ГЭС.',
+      stageLbl:'ГЭС и результат расчёта', ctlLbl:'Настройки ГЭС',
+      sceneDesc:'Горная река, водозабор, напорная труба, здание ГЭС и село.',
+      pLbl:'Мощность', kw:'кВт', mwh:'МВт·ч', ls:'л/с', m:'м', mm:'мм',
+      cls:{none:'нет энергии', pico:'пико-ГЭС', micro:'микро-ГЭС', mini:'мини-ГЭС'},
+      tHn:'Чистый напор', tQ:'Вода в турбину', tE:'Энергия за год', tHH:'Хватит на',
+      homes:function(n){ return '≈'+n+' домов'; },
+      turb:'Подходящая турбина:', tn:{pelton:'Пелтона', cross:'поперечно-струйная (Банки)', prop:'пропеллерная'},
+      c1:'Мощность воды', c2:'После трубы', c3:'Электричество',
+      qLbl:'Расход реки', qHint:'Горные ручьи — десятки л/с, реки — сотни и тысячи. Зимой воды меньше.',
+      eLbl:'Оставить в реке', eHint:'Экологический сток: вода для рыбы и жизни ниже по течению',
+      hLbl:'Перепад высот', hHint:'Разница высот между водозабором и турбиной (напор)',
+      lLbl:'Длина трубы', lHint:'Чем длиннее труба, тем больше потери на трение',
+      dLbl:'Диаметр трубы', dHint:'Тонкая труба дешевле, но «съедает» напор',
+      presets:'Готовые ситуации', p0:'Горный ручей', p0s:'60 м, 120 л/с', p1:'Оросительный арык', p1s:'4 м, 800 л/с', p2:'Зима', p2s:'мало воды, 40 л/с', p3:'Тонкая труба', p3s:'диаметр 150 мм', reset:'Сбросить всё',
+      tIntake:'водозабор', tPipe:'напорная труба', tHouse:'здание ГЭС', tVillage:'село', tRiver:'река',
+      vZero:'Электричества нет: в трубе теряется весь напор. Возьмите трубу толще или увеличьте перепад высот.',
+      vThin:function(x){ return 'Труба слишком тонкая: вода теряет '+x+'% напора на трение. Толще труба — больше энергии.'; },
+      vEco:'Вся вода забрана в трубу — ниже по течению река пересыхает. Оставьте часть воды для рыбы и природы.',
+      vPico:'Это пико-ГЭС: хватит на освещение и зарядку телефонов в нескольких домах или на джайлоо.',
+      vMicro:function(n){ return 'Это микро-ГЭС: её мощности хватит примерно на '+n+' домов — небольшое горное село.'; },
+      vMini:'Это уже мини-ГЭС: мощность больше 100 кВт. Такой проект требует серьёзных изысканий и разрешений.',
+      specSum:'Для специалистов: как устроен расчёт',
+      spec1:'Q — вода, поданная в турбину (расход реки минус экологический сток), Hn = Hg − hf — чистый напор. Потери в трубе по формуле Дарси–Вейсбаха, коэффициент трения f = 0,02. ρ = 1000 кг/м³, g = 9,81 м/с².',
+      thT:'Турбина', thH:'Чистый напор',
+      spec2:'Общий КПД = турбина × генератор (0,90) × передача (0,95). Годовая энергия: коэффициент использования мощности принят 0,6. Средняя нагрузка одного дома 0,3 кВт (около 220 кВт·ч в месяц). Классы: пико < 5 кВт, микро 5–100 кВт, мини 100–1000 кВт. Модель учебная: реальный проект требует гидрологических наблюдений и геологических изысканий.',
+      tr:[['Пелтона','≥ 50 м','0,85'],['Банки (поперечно-струйная)','10–50 м','0,75'],['Пропеллерная','< 10 м','0,80']],
+      org:'Учреждение «Научный центр энергоресурсов и геоэкологии Регионального отделения Национальной академии наук Кыргызской Республики при Президенте Кыргызской Республики»',
+      idle:'Без касаний 2 минуты — возврат к началу', dec:','
+    },
+    en: {
+      docTitle:'Build a micro hydro', eyebrow:'River energy · interactive', title:'Build a micro hydro',
+      lead:'Pick a stream, a height drop and a pipe, and find out how many homes a small hydro plant can light.',
+      stageLbl:'Hydro plant and result', ctlLbl:'Plant settings',
+      sceneDesc:'A mountain river, intake, penstock, powerhouse and village.',
+      pLbl:'Power', kw:'kW', mwh:'MWh', ls:'L/s', m:'m', mm:'mm',
+      cls:{none:'no power', pico:'pico hydro', micro:'micro hydro', mini:'mini hydro'},
+      tHn:'Net head', tQ:'Water to turbine', tE:'Energy per year', tHH:'Enough for',
+      homes:function(n){ return '≈'+n+' homes'; },
+      turb:'Suitable turbine:', tn:{pelton:'Pelton', cross:'crossflow (Banki)', prop:'propeller'},
+      c1:'Water power', c2:'After the pipe', c3:'Electricity',
+      qLbl:'River flow', qHint:'Mountain streams carry tens of litres per second, rivers hundreds or thousands. There is less water in winter.',
+      eLbl:'Left in the river', eHint:'Environmental flow: water for fish and life downstream',
+      hLbl:'Height drop', hHint:'Height difference between the intake and the turbine (head)',
+      lLbl:'Pipe length', lHint:'The longer the pipe, the more friction loss',
+      dLbl:'Pipe diameter', dHint:'A narrow pipe is cheaper but eats up the head',
+      presets:'Scenarios', p0:'Mountain stream', p0s:'60 m, 120 L/s', p1:'Irrigation canal', p1s:'4 m, 800 L/s', p2:'Winter', p2s:'low water, 40 L/s', p3:'Narrow pipe', p3s:'150 mm diameter', reset:'Reset',
+      tIntake:'intake', tPipe:'penstock', tHouse:'powerhouse', tVillage:'village', tRiver:'river',
+      vZero:'No electricity: the pipe loses all of the head to friction. Use a wider pipe or a bigger height drop.',
+      vThin:function(x){ return 'The pipe is too narrow: the water loses '+x+'% of its head to friction. A wider pipe means more energy.'; },
+      vEco:'All the water goes into the pipe and the river runs dry downstream. Leave some water for fish and nature.',
+      vPico:'This is a pico hydro: enough for lights and phone charging in a few homes or a summer pasture camp.',
+      vMicro:function(n){ return 'This is a micro hydro: enough for about '+n+' homes, a small mountain village.'; },
+      vMini:'This is already a mini hydro, over 100 kW. A project like this needs detailed surveys and permits.',
+      specSum:'For specialists: how the calculation works',
+      spec1:'Q is the water sent to the turbine (river flow minus environmental flow); Hn = Hg − hf is the net head. Pipe loss by Darcy–Weisbach with friction factor f = 0.02. ρ = 1000 kg/m³, g = 9.81 m/s².',
+      thT:'Turbine', thH:'Net head',
+      spec2:'Overall efficiency = turbine × generator (0.90) × drive (0.95). Annual energy assumes a capacity factor of 0.6. Average household load 0.3 kW (about 220 kWh per month). Classes: pico < 5 kW, micro 5–100 kW, mini 100–1000 kW. This is a teaching model: a real project needs hydrological records and geological surveys.',
+      tr:[['Pelton','≥ 50 m','0.85'],['Crossflow (Banki)','10–50 m','0.75'],['Propeller','< 10 m','0.80']],
+      org:'Institution “Research Center for Energy Resources and Geoecology of the Regional Branch of the National Academy of Sciences of the Kyrgyz Republic under the President of the Kyrgyz Republic”',
+      idle:'After 2 minutes without a touch the page resets', dec:'.'
+    }
+  };
+
+  var PRESETS = [
+    {qr:120, eco:20, hg:60, len:250, dia:250},
+    {qr:800, eco:10, hg:4,  len:20,  dia:600},
+    {qr:40,  eco:20, hg:60, len:250, dia:250},
+    {qr:120, eco:20, hg:60, len:250, dia:150}
+  ];
+  var st = Object.assign({}, PRESETS[0]);
+  var lang = 'ky';
+  try { var saved = (location.search.match(/lang=(ru|ky|en)/)||[])[1] || localStorage.getItem('ges-lang'); if (saved && I18N[saved]) lang = saved; } catch(e){}
+  var $ = function(id){ return document.getElementById(id); };
+  var L = function(){ return I18N[lang]; };
+  var fmt = function(x, d){ return x.toFixed(d).replace('.', L().dec); };
+  var fmtBig = function(x){ var s = Math.round(x).toString(); return s.replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'en' ? ',' : ' '); };
+
+  function calc(s){
+    var Q = s.qr*(1 - s.eco/100)/1000;               // m³/s to turbine
+    var D = s.dia/1000, A = Math.PI*D*D/4, v = Q/A;
+    var hf = 0.02*(s.len/D)*v*v/(2*9.81);
+    var Hn = Math.max(0, s.hg - hf);
+    var type = Hn >= 50 ? 'pelton' : Hn >= 10 ? 'cross' : 'prop';
+    var etaT = {pelton:.85, cross:.75, prop:.80}[type], eta = etaT*0.90*0.95;
+    var Pw = 9.81*Q*s.hg, Pn = 9.81*Q*Hn, P = Pn*eta;  // kW
+    var E = P*8760*0.6/1000;                          // MWh/yr
+    var homes = Math.floor(P/0.3);
+    var cls = P < 0.05 ? 'none' : P < 5 ? 'pico' : P < 100 ? 'micro' : 'mini';
+    return {Q:Q, v:v, hf:hf, Hn:Hn, type:type, eta:eta, Pw:Pw, Pn:Pn, P:P, E:E, homes:homes, cls:cls, loss: s.hg > 0 ? Math.min(100, hf/s.hg*100) : 0};
+  }
+
+  function draw(s, r){
+    var up = 3 + Math.sqrt(s.qr)*0.32, down = Math.max(1.5, 3 + Math.sqrt(s.qr*s.eco/100)*0.32);
+    $('riverUp').setAttribute('stroke-width', up.toFixed(1));
+    $('riverDown').setAttribute('stroke-width', s.eco === 0 ? 1 : down.toFixed(1));
+    $('riverDown').setAttribute('stroke-opacity', s.eco === 0 ? .35 : 1);
+    $('riverAfter').setAttribute('stroke-width', up.toFixed(1));
+    var pw = 3 + (s.dia - 80)/720*13;
+    $('pipe').setAttribute('stroke-width', pw.toFixed(1));
+    $('pipeWater').setAttribute('stroke-width', (pw*0.5).toFixed(1));
+    var dur = r.v > 0 ? Math.max(0.15, Math.min(4, 2.4/r.v)) : 0;
+    $('pipeWater').style.setProperty('--dur', dur + 's');
+    ['riverUp','riverDown','riverAfter','tail','canal'].forEach(function(id){ $(id).style.setProperty('--dur', '1.4s'); });
+    var rot = $('rotor');
+    if (r.P < 0.05){ rot.classList.add('stopped'); }
+    else { rot.classList.remove('stopped'); rot.style.setProperty('--spin', Math.max(0.25, Math.min(4, 6/Math.sqrt(r.P))) + 's'); }
+    $('hTxt').textContent = 'H = ' + s.hg + ' ' + L().m;
+    // village: 12 houses, lit share by homes served (12 houses ≈ 12+ homes)
+    var lit = Math.min(12, r.homes), g = '';
+    for (var i = 0; i < 12; i++){
+      var x = 664 + (i % 4)*34, y = 258 + Math.floor(i/4)*28;
+      g += '<path d="M'+x+' '+(y+20)+' L'+x+' '+(y+8)+' L'+(x+12)+' '+y+' L'+(x+24)+' '+(y+8)+' L'+(x+24)+' '+(y+20)+' Z" fill="#FFFFFF" stroke="#1C1F23" stroke-width="1.6"/>'+
+           '<rect x="'+(x+8)+'" y="'+(y+10)+'" width="8" height="7" fill="'+(i < lit ? '#F2C14E' : '#56595D')+'"/>';
+    }
+    $('village').innerHTML = g;
+    var T = L();
+    ['tIntake','tPipe','tHouse','tVillage','tRiver'].forEach(function(id){ $(id).textContent = T[id]; });
+  }
+
+  function verdict(s, r){
+    var T = L();
+    if (r.cls === 'none') return T.vZero;
+    if (r.loss > 25) return T.vThin(Math.round(r.loss));
+    if (s.eco === 0) return T.vEco;
+    if (r.cls === 'pico') return T.vPico;
+    if (r.cls === 'micro') return T.vMicro(r.homes);
+    return T.vMini;
+  }
+
+  function render(){
+    var r = calc(st), T = L();
+    $('qr').value = st.qr; $('eco').value = st.eco; $('hg').value = st.hg; $('len').value = st.len; $('dia').value = st.dia;
+    $('qrOut').textContent = st.qr + ' ' + T.ls; $('ecoOut').textContent = st.eco + '%'; $('hgOut').textContent = st.hg + ' ' + T.m;
+    $('lenOut').textContent = st.len + ' ' + T.m; $('diaOut').textContent = st.dia + ' ' + T.mm;
+    $('pVal').textContent = r.P < 10 ? fmt(r.P, 1) : fmtBig(r.P); $('pUnit').textContent = T.kw;
+    var chip = $('pChip'); chip.textContent = T.cls[r.cls]; chip.className = 'chip' + (r.cls === 'none' ? ' none' : '');
+    $('vHn').textContent = fmt(r.Hn, r.Hn < 10 ? 1 : 0) + ' ' + T.m;
+    $('vQ').textContent = Math.round(r.Q*1000) + ' ' + T.ls;
+    $('vE').textContent = (r.E < 10 ? fmt(r.E, 1) : fmtBig(r.E)) + ' ' + T.mwh;
+    $('vHH').textContent = T.homes(r.homes);
+    $('turbine').innerHTML = '';
+    var b = document.createElement('b'); b.textContent = T.tn[r.type];
+    $('turbine').append(T.turb + ' ', b, ' · η ≈ ' + fmt(r.eta*100, 0) + '%');
+    $('verdict').textContent = verdict(st, r);
+    var mx = Math.max(r.Pw, 0.001);
+    $('b1').style.width = '100%'; $('b2').style.width = (r.Pn/mx*100) + '%'; $('b3').style.width = (r.P/mx*100) + '%';
+    var kw = function(x){ return (x < 10 ? fmt(x, 1) : fmtBig(x)) + ' ' + T.kw; };
+    $('n1').textContent = kw(r.Pw); $('n2').textContent = kw(r.Pn); $('n3').textContent = kw(r.P);
+    draw(st, r);
+  }
+
+  function applyLang(){
+    var T = L();
+    document.documentElement.lang = lang;
+    document.title = T.docTitle;
+    document.querySelectorAll('[data-i18n]').forEach(function(el){ var v = T[el.dataset.i18n]; if (typeof v === 'string') el.textContent = v; });
+    document.querySelectorAll('[data-i18n-label]').forEach(function(el){ el.setAttribute('aria-label', T[el.dataset.i18nLabel]); });
+    document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+    $('turbTable').innerHTML = '';
+    T.tr.forEach(function(row){
+      var tr = document.createElement('tr');
+      row.forEach(function(c){ var td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
+      $('turbTable').appendChild(tr);
+    });
+    render();
+  }
+
+  ['qr','eco','hg','len','dia'].forEach(function(k){
+    $(k).addEventListener('input', function(e){ st[k] = +e.target.value; render(); });
+  });
+  document.querySelectorAll('.presets button').forEach(function(b){
+    b.addEventListener('click', function(){ st = Object.assign({}, PRESETS[+b.dataset.p]); render(); });
+  });
+  document.querySelectorAll('.lang button').forEach(function(b){
+    b.addEventListener('click', function(){ lang = b.dataset.lang; try { localStorage.setItem('ges-lang', lang); } catch(e){} applyLang(); });
+  });
+  $('reset').addEventListener('click', function(){ st = Object.assign({}, PRESETS[0]); render(); });
+
+  var idle;
+  function touch(){ clearTimeout(idle); idle = setTimeout(function(){ st = Object.assign({}, PRESETS[0]); render(); }, 120000); }
+  ['pointerdown','keydown','input'].forEach(function(ev){ document.addEventListener(ev, touch, {passive:true}); });
+  touch();
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); } catch(e){}
+
+  applyLang();
+})();
+</script>
+</body>
+</html>

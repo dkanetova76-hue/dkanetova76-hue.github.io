@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important} img{max-width:100%}</style>
+<title>Сууда канча кубат бар?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sibling of «Микро ГЭС кур» — monthly water/power chart and results on the left, step-by-step inputs on the right; stacks on phones.
+   Single light look on purpose, matching the poster series. Three languages: KY / RU / EN. */
+:root{
+  --paper:#F5F3EE; --panel:#E8E4DA; --ink:#1C1F23; --ink-2:#3A3D41; --muted:#56595D; --rule:#C9C4B8;
+  --water:#2E6684; --water-soft:#B9CFDB; --volt:#E0A458; --volt-ink:#8A5A1E; --bad:#9E3B26;
+  --f-display:'Unbounded', 'Arial Black', sans-serif; --f-body:'Golos Text', 'Segoe UI', system-ui, sans-serif; --f-mono:'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme:light;
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 28px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px}
+header > div:first-child{min-width:0;flex:1 1 420px}
+h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(28px,4vw,46px);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.eyebrow{font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{margin:6px 0 0;color:var(--ink-2);max-width:64ch}
+.lang{display:flex;gap:6px}
+.lang button,.seg button{font:inherit;min-height:48px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.lang button{font-family:var(--f-mono);font-weight:500;font-size:15px;letter-spacing:.06em;min-width:64px}
+.lang button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+
+.stage{display:flex;flex-direction:column;gap:14px;min-width:0}
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opt{font:inherit;text-align:left;cursor:pointer;background:var(--paper);color:var(--ink);border:2px solid var(--rule);padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-height:48px;min-width:0}
+.opt[aria-pressed=true]{border-color:var(--ink);background:#FFFFFF;box-shadow:inset 0 -6px 0 var(--volt)}
+.opt .t{font-weight:600;font-size:16px;line-height:1.25}
+.opt .s{font-size:13px;color:var(--muted);line-height:1.3}
+.opt .p{font-family:var(--f-display);font-weight:700;font-size:28px;line-height:1.1;color:var(--volt-ink);font-variant-numeric:tabular-nums}
+.opt .p small{font-size:15px;margin-left:4px}
+@media (max-width:560px){.options{grid-template-columns:minmax(0,1fr)}}
+.q-title{font-weight:600;font-size:18px}
+.chartbox{background:#FFFFFF;border:1px solid var(--rule);padding:12px 12px 6px}
+.chartbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-2);padding:4px 4px 6px}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;display:inline-block}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile .k{font-size:13px;color:var(--muted);line-height:1.3}
+.tile .v{font-family:var(--f-mono);font-weight:500;font-size:20px;font-variant-numeric:tabular-nums}
+.homes{font-size:16px;color:var(--ink-2)}
+.verdict{font-size:19px;line-height:1.4;font-weight:500;min-height:4.2em;text-wrap:pretty}
+
+.controls{background:var(--panel);padding:20px 20px 22px;display:flex;flex-direction:column;gap:16px}
+.step{font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6A4512;border-top:1px solid var(--rule);padding-top:12px}
+.step:first-child{border-top:0;padding-top:0}
+.seg{display:grid;gap:6px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))} .seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg button{font-weight:600;font-size:14px;padding:6px 8px;line-height:1.2}
+.ctl{display:flex;flex-direction:column;gap:4px}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctl label{font-weight:600;font-size:17px}
+.ctl output{font-family:var(--f-mono);font-weight:500;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hint{font-size:14px;color:var(--muted);line-height:1.35}
+.measured{font-family:var(--f-mono);font-size:15px;background:var(--paper);padding:8px 10px}
+select{font:inherit;font-size:16px;min-height:48px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:0 10px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;background:var(--rule)}
+input[type=range]::-moz-range-track{height:10px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--ink);border:4px solid var(--paper);margin-top:-13px}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--ink);border:4px solid var(--paper)}
+input[type=range]:focus-visible,select:focus-visible,.seg button:focus-visible,.lang button:focus-visible,.opt:focus-visible,.reset:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+.reset{font:inherit;font-weight:500;min-height:48px;border:2px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+
+details{border-top:1px solid var(--rule);padding-top:12px;font-size:15px;color:var(--ink-2)}
+summary{cursor:pointer;font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6A4512;min-height:32px}
+details p{max-width:90ch}
+.formula{font-family:var(--f-mono);font-size:14px;background:var(--panel);padding:10px 12px;overflow-x:auto;white-space:nowrap}
+footer{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><a href="/#models" id="bk" style="display:block;padding:12px 18px;background:#06323a;color:#fff;font:600 15px/1.3 'IBM Plex Sans','Segoe UI',Arial,sans-serif;text-decoration:none">← kanetova.kg</a>
+<script>(function(){var l=(location.search.match(/lang=(ru|ky|en)/)||[])[1]||"ru";document.documentElement.lang=l;document.getElementById("bk").href=l=="ru"?"/#models":"/"+l+".html#models"})()</script>
+
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow" data-i18n="eyebrow"></div>
+      <h1 data-i18n="title">Сууда канча кубат бар?</h1>
+      <p class="lead" data-i18n="lead"></p>
+    </div>
+    <div class="lang" role="group" aria-label="Тил · Язык · Language">
+      <button type="button" data-lang="ky" aria-pressed="true">КЫР</button>
+      <button type="button" data-lang="ru" aria-pressed="false">РУС</button>
+      <button type="button" data-lang="en" aria-pressed="false">ENG</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="stage" data-i18n-label="stageLbl">
+      <div class="q-title" data-i18n="s4"></div>
+      <div class="options" role="group" data-i18n-label="s4">
+        <button type="button" class="opt" data-opt="min" aria-pressed="false"><span class="t" data-i18n="oMin"></span><span class="s" data-i18n="oMinS"></span><span class="p"><span id="pMin"></span><small data-i18n="kw"></small></span></button>
+        <button type="button" class="opt" data-opt="bal" aria-pressed="true"><span class="t" data-i18n="oBal"></span><span class="s" data-i18n="oBalS"></span><span class="p"><span id="pBal"></span><small data-i18n="kw"></small></span></button>
+        <button type="button" class="opt" data-opt="max" aria-pressed="false"><span class="t" data-i18n="oMax"></span><span class="s" data-i18n="oMaxS"></span><span class="p"><span id="pMax"></span><small data-i18n="kw"></small></span></button>
+      </div>
+
+      <div class="chartbox">
+        <div class="q-title" style="font-size:16px;padding:0 4px 6px" data-i18n="chart"></div>
+        <svg id="chart" viewBox="0 0 760 300" role="img" aria-labelledby="chartDesc"><desc id="chartDesc"></desc></svg>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--water-soft)"></i><span data-i18n="lg1"></span></span>
+          <span><i class="sw" style="background:var(--water)"></i><span data-i18n="lg2"></span></span>
+          <span><i class="sw" style="background:transparent;border-top:3px dashed var(--bad);height:0;margin-top:2px"></i><span id="lg3"></span></span>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><span class="k" data-i18n="tP"></span><span class="v" id="vP"></span></div>
+        <div class="tile"><span class="k" data-i18n="tE"></span><span class="v" id="vE"></span></div>
+        <div class="tile"><span class="k" data-i18n="tCF"></span><span class="v" id="vCF"></span></div>
+        <div class="tile"><span class="k" data-i18n="tW"></span><span class="v" id="vW"></span></div>
+      </div>
+      <div class="homes" id="homes"></div>
+      <div class="verdict" id="verdict"></div>
+    </section>
+
+    <section class="controls" data-i18n-label="ctlLbl">
+      <div class="step" data-i18n="s1"></div>
+      <div class="seg two" role="group" data-i18n-label="s1">
+        <button type="button" data-mode="know" aria-pressed="true" data-i18n="modeKnow"></button>
+        <button type="button" data-mode="measure" aria-pressed="false" data-i18n="modeMeasure"></button>
+      </div>
+      <div id="knowBox" class="ctl">
+        <div class="ctl-head"><label for="qm" data-i18n="qLbl"></label><output id="qmOut" for="qm"></output></div>
+        <input id="qm" type="range" min="10" max="3000" step="10" value="150">
+        <div class="hint" data-i18n="qHint"></div>
+      </div>
+      <div id="measureBox" hidden>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="ctl">
+            <div class="ctl-head"><label for="bw" data-i18n="bLbl"></label><output id="bwOut" for="bw"></output></div>
+            <input id="bw" type="range" min="0.5" max="15" step="0.5" value="2">
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="dp" data-i18n="dLbl"></label><output id="dpOut" for="dp"></output></div>
+            <input id="dp" type="range" min="0.05" max="1.5" step="0.05" value="0.3">
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="ft" data-i18n="tLbl"></label><output id="ftOut" for="ft"></output></div>
+            <input id="ft" type="range" min="3" max="60" step="1" value="15">
+          </div>
+          <div class="ctl">
+            <label for="mm" data-i18n="mLbl"></label>
+            <select id="mm"></select>
+          </div>
+          <div class="measured" id="measured"></div>
+          <div class="hint" data-i18n="mHint"></div>
+        </div>
+      </div>
+
+      <div class="step" data-i18n="s2"></div>
+      <div class="seg three" role="group" data-i18n-label="s2">
+        <button type="button" data-reg="glacier" aria-pressed="true" data-i18n="rGlacier"></button>
+        <button type="button" data-reg="snow" aria-pressed="false" data-i18n="rSnow"></button>
+        <button type="button" data-reg="spring" aria-pressed="false" data-i18n="rSpring"></button>
+      </div>
+      <div class="hint" data-i18n="regHint"></div>
+
+      <div class="step" data-i18n="s3"></div>
+      <div class="ctl">
+        <div class="ctl-head"><label for="hg" data-i18n="hLbl"></label><output id="hgOut" for="hg"></output></div>
+        <input id="hg" type="range" min="2" max="150" step="1" value="40">
+      </div>
+      <div class="ctl">
+        <div class="ctl-head"><label for="eco" data-i18n="eLbl"></label><output id="ecoOut" for="eco"></output></div>
+        <input id="eco" type="range" min="0" max="50" step="5" value="20">
+        <div class="hint" data-i18n="eHint"></div>
+      </div>
+      <button type="button" class="reset" id="reset" data-i18n="reset"></button>
+    </section>
+  </div>
+
+  <details>
+    <summary data-i18n="specSum"></summary>
+    <div class="formula">P = η · ρ · g · Q · Hn,   η = 0.65,   Hn = 0.9 · H,   Q<sub>month</sub> = Q<sub>mean</sub> · k<sub>month</sub></div>
+    <p data-i18n="spec1"></p>
+    <p data-i18n="spec2"></p>
+  </details>
+
+  <footer><span style="flex:1 1 420px;min-width:0" data-i18n="org"></span><span data-i18n="idle"></span></footer>
+</div>
+
+<script>
+(function(){
+  var REG = {
+    glacier:[0.35,0.33,0.38,0.60,1.20,2.00,2.40,2.10,1.20,0.65,0.45,0.34],
+    snow:   [0.45,0.50,0.90,1.70,2.10,1.70,1.10,0.80,0.65,0.70,0.75,0.65],
+    spring: [0.90,0.90,0.95,1.00,1.10,1.10,1.05,1.05,1.00,1.00,0.95,1.00]
+  };
+  var ETA = 0.65, HN = 0.9, HOME = 0.3;
+  var DAYS = [31,28,31,30,31,30,31,31,30,31,30,31];
+
+  var I18N = {
+    ky: {
+      docTitle:'Сууда канча кубат бар?', eyebrow:'Дарыялардын энергиясы · эсептегич', title:'Сууда канча кубат бар?',
+      lead:'Дарыянын агымын жазыңыз же өзүңүз өлчөңүз: ай сайын канча электр алууга болорун жана кандай кубаттуулуктагы микро ГЭС куруу пайдалуу экенин көрөсүз.',
+      stageLbl:'Эсептин жыйынтыгы', ctlLbl:'Баштапкы маалыматтар',
+      s1:'1 · Суунун агымы', modeKnow:'Агымды билем', modeMeasure:'Өзүм өлчөйм',
+      qLbl:'Жылдык орточо агым', qHint:'Гидропосттун же гидрологдордун маалыматы боюнча',
+      bLbl:'Дарыянын туурасы', dLbl:'Орточо тереңдиги', tLbl:'Калкыма 10 м канча секундда өттү', mLbl:'Кайсы айда өлчөдүңүз',
+      mHint:'Калкыма ыкмасы: Q = 0,8 × туурасы × тереңдиги × бет ылдамдыгы. Жылдык орточо агым өлчөнгөн айга карап эсептелет.',
+      measured:function(q, mean){ return 'Өлчөнгөн агым: '+q+' л/с → жылдык орточо ≈ '+mean+' л/с'; },
+      s2:'2 · Дарыянын режими', rGlacier:'Мөңгү-кар', rSnow:'Кар-жамгыр', rSpring:'Булак',
+      regHint:'Мөңгүдөн башталган дарыяда суу жайында көп, кышында аз. Ийри сызыктар — типтүү мисалдар.',
+      s3:'3 · Басым жана табият', hLbl:'Бийиктиктердин айырмасы', eLbl:'Дарыяда калтыруу', eHint:'Экологиялык агым: балыктар жана төмөнкү агым үчүн',
+      s4:'ГЭСтин долбоордук агымын тандаңыз',
+      oMin:'Жыл бою туруктуу', oMinS:'эң аз суулуу ай боюнча', oBal:'Тең салмактуу', oBalS:'суу 8 ай жетет', oMax:'Жайкы максимум', oMaxS:'эң суулуу ай боюнча',
+      chart:'Ай сайын: суу (л/с) жана кубат (кВт, сандар)', lg1:'дарыядагы колдонууга мүмкүн суу', lg2:'ГЭС алган суу', lg3:'долбоордук агым',
+      tP:'Орнотулган кубаттуулук', tE:'Жылдык энергия', tCF:'Жылдык жүктөм', tW:'Кышында (январь)',
+      homes:function(w, s){ return 'Кышында ≈'+w+' үйгө, жайында ≈'+s+' үйгө жетет'; },
+      vMin:'Бул вариантта ГЭС жыл бою дээрлик толук кубаттуулукта иштейт, бирок жайкы көп суу турбинага кирбей агып кетет.',
+      vBal:'Тең салмактуу вариант: жылдын көп бөлүгүндө толук кубат, кышында гана азыраак. Айыл үчүн көп учурда эң пайдалуусу ушул.',
+      vMax:'Жайында кубаттуулук максималдуу, бирок кышында ГЭС кубатынын аз эле бөлүгүн берет. Жабдуу кымбат, жылдык жүктөм төмөн.',
+      vLow:'Суу же бийиктик өтө аз: мындай шартта микро ГЭС курууга жетишсиз.',
+      kw:'кВт', mwh:'МВт·с', ls:'л/с', m:'м', s:'сек',
+      months:['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
+      mshort:['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'],
+      chartDesc:'Ай сайынкы суу агымы жана ГЭСтин кубаты',
+      reset:'Кайра баштоо', specSum:'Адистер үчүн: эсеп кантип түзүлгөн',
+      spec1:'Жалпы ПАК η = 0,65 (турбина, генератор, өткөргүч), таза басым Hn = 0,9 · H (түтүктөгү жоготуу 10%). Айлык агым = жылдык орточо × режимдин коэффициенти; андан экологиялык агым алынып салынат. ГЭС айына min(агым, долбоордук агым) суу алат. Калкыма ыкмасындагы 0,8 — беттик ылдамдыктан орточо ылдамдыкка өтүү коэффициенти.',
+      spec2:'Бир үйгө орточо 0,3 кВт жүк деп алынган. Режимдердин коэффициенттери — мисал гана; чыныгы долбоор үчүн көп жылдык гидрологиялык байкоолор жана жергиликтүү өлчөөлөр керек.',
+      org:'Кыргыз Республикасынын Президентине караштуу Кыргыз Республикасынын Улуттук илимдер академиясынын Аймактык бөлүмүнүн «Энергоресурстар жана геоэкология илимий борбору» мекемеси',
+      idle:'2 мүнөт тийбесе — баштапкы абалга кайтат', dec:',', th:' '
+    },
+    ru: {
+      docTitle:'Сколько энергии в реке?', eyebrow:'Энергия рек · калькулятор', title:'Сколько энергии в реке?',
+      lead:'Укажите расход реки или измерьте его сами: узнайте, сколько электричества можно получать каждый месяц и какой мощности микро-ГЭС выгодно строить.',
+      stageLbl:'Результат расчёта', ctlLbl:'Исходные данные',
+      s1:'1 · Расход воды', modeKnow:'Знаю расход', modeMeasure:'Измерю сам',
+      qLbl:'Среднегодовой расход', qHint:'По данным гидропоста или гидрологов',
+      bLbl:'Ширина реки', dLbl:'Средняя глубина', tLbl:'За сколько секунд поплавок проплыл 10 м', mLbl:'В каком месяце измеряли',
+      mHint:'Метод поплавка: Q = 0,8 × ширина × глубина × поверхностная скорость. Среднегодовой расход пересчитывается с учётом месяца измерения.',
+      measured:function(q, mean){ return 'Измеренный расход: '+q+' л/с → среднегодовой ≈ '+mean+' л/с'; },
+      s2:'2 · Режим реки', rGlacier:'Ледниковый', rSnow:'Снегово-дождевой', rSpring:'Родниковый',
+      regHint:'В реке ледникового питания летом воды много, зимой мало. Кривые — типичные примеры.',
+      s3:'3 · Напор и природа', hLbl:'Перепад высот', eLbl:'Оставить в реке', eHint:'Экологический сток: для рыбы и нижнего течения',
+      s4:'Выберите расчётный расход ГЭС',
+      oMin:'Круглый год', oMinS:'по самому маловодному месяцу', oBal:'Сбалансированный', oBalS:'воды хватает 8 месяцев', oMax:'Летний максимум', oMaxS:'по самому многоводному месяцу',
+      chart:'По месяцам: вода (л/с) и мощность (кВт, цифры)', lg1:'доступная вода в реке', lg2:'вода, которую берёт ГЭС', lg3:'расчётный расход',
+      tP:'Установленная мощность', tE:'Энергия за год', tCF:'Коэффициент использования', tW:'Зимой (январь)',
+      homes:function(w, s){ return 'Зимой хватит на ≈'+w+' домов, летом — на ≈'+s; },
+      vMin:'В этом варианте ГЭС почти весь год работает на полную мощность, но летняя вода в основном уходит мимо турбины.',
+      vBal:'Сбалансированный вариант: большую часть года полная мощность, только зимой меньше. Для села часто самый выгодный.',
+      vMax:'Летом мощность максимальная, но зимой ГЭС даёт лишь малую часть мощности. Оборудование дорогое, коэффициент использования низкий.',
+      vLow:'Слишком мало воды или напора: для микро-ГЭС этого недостаточно.',
+      kw:'кВт', mwh:'МВт·ч', ls:'л/с', m:'м', s:'с',
+      months:['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
+      mshort:['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'],
+      chartDesc:'Расход воды и мощность ГЭС по месяцам',
+      reset:'Сбросить всё', specSum:'Для специалистов: как устроен расчёт',
+      spec1:'Общий КПД η = 0,65 (турбина, генератор, передача), чистый напор Hn = 0,9 · H (потери в трубе 10%). Месячный расход = среднегодовой × коэффициент режима, за вычетом экологического стока. ГЭС берёт min(расход, расчётный расход). Коэффициент 0,8 в методе поплавка — переход от поверхностной скорости к средней.',
+      spec2:'Средняя нагрузка одного дома принята 0,3 кВт. Коэффициенты режимов — только примеры; для реального проекта нужны многолетние гидрологические наблюдения и местные измерения.',
+      org:'Учреждение «Научный центр энергоресурсов и геоэкологии Регионального отделения Национальной академии наук Кыргызской Республики при Президенте Кыргызской Республики»',
+      idle:'Без касаний 2 минуты — возврат к началу', dec:',', th:' '
+    },
+    en: {
+      docTitle:'How much power is in the stream?', eyebrow:'River energy · calculator', title:'How much power is in the stream?',
+      lead:'Enter the river flow or measure it yourself: see how much electricity you could get each month and what size of micro hydro is worth building.',
+      stageLbl:'Result', ctlLbl:'Input data',
+      s1:'1 · Water flow', modeKnow:'I know the flow', modeMeasure:'Measure it',
+      qLbl:'Mean annual flow', qHint:'From a gauging station or hydrologists',
+      bLbl:'River width', dLbl:'Average depth', tLbl:'Seconds for a float to travel 10 m', mLbl:'Month of measurement',
+      mHint:'Float method: Q = 0.8 × width × depth × surface speed. The annual mean is worked out from the month you measured in.',
+      measured:function(q, mean){ return 'Measured flow: '+q+' L/s → annual mean ≈ '+mean+' L/s'; },
+      s2:'2 · River regime', rGlacier:'Glacier-fed', rSnow:'Snow and rain', rSpring:'Spring-fed',
+      regHint:'Glacier-fed rivers carry lots of water in summer and little in winter. The curves are typical examples.',
+      s3:'3 · Head and nature', hLbl:'Height drop', eLbl:'Left in the river', eHint:'Environmental flow: for fish and the river downstream',
+      s4:'Choose the design flow',
+      oMin:'All year round', oMinS:'sized for the driest month', oBal:'Balanced', oBalS:'enough water 8 months a year', oMax:'Summer peak', oMaxS:'sized for the wettest month',
+      chart:'Month by month: water (L/s) and power (kW, figures)', lg1:'water available in the river', lg2:'water used by the plant', lg3:'design flow',
+      tP:'Installed capacity', tE:'Energy per year', tCF:'Capacity factor', tW:'In winter (January)',
+      homes:function(w, s){ return 'Enough for ≈'+w+' homes in winter and ≈'+s+' in summer'; },
+      vMin:'In this option the plant runs at nearly full power all year, but most of the summer water flows past the turbine.',
+      vBal:'Balanced option: full power for most of the year, less only in winter. For a village this is often the best value.',
+      vMax:'Power peaks in summer, but in winter the plant gives only a small part of its capacity. The equipment is expensive and the capacity factor is low.',
+      vLow:'Too little water or head: not enough for a micro hydro plant.',
+      kw:'kW', mwh:'MWh', ls:'L/s', m:'m', s:'s',
+      months:['January','February','March','April','May','June','July','August','September','October','November','December'],
+      mshort:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      chartDesc:'Monthly river flow and plant power',
+      reset:'Reset', specSum:'For specialists: how the calculation works',
+      spec1:'Overall efficiency η = 0.65 (turbine, generator, drive); net head Hn = 0.9 · H (10% pipe loss). Monthly flow = annual mean × regime coefficient, minus the environmental flow. The plant takes min(flow, design flow). The 0.8 in the float method converts surface speed to mean speed.',
+      spec2:'Average household load is taken as 0.3 kW. The regime coefficients are examples only; a real project needs long-term hydrological records and local measurements.',
+      org:'Institution “Research Center for Energy Resources and Geoecology of the Regional Branch of the National Academy of Sciences of the Kyrgyz Republic under the President of the Kyrgyz Republic”',
+      idle:'After 2 minutes without a touch the page resets', dec:'.', th:','
+    }
+  };
+
+  var DEF = {mode:'know', qm:150, bw:2, dp:0.3, ft:15, mm:9, reg:'glacier', hg:40, eco:20, opt:'bal'};
+  var st = Object.assign({}, DEF);
+  var lang = 'ky';
+  try { var sv = (location.search.match(/lang=(ru|ky|en)/)||[])[1] || localStorage.getItem('ges-kubat-lang'); if (sv && I18N[sv]) lang = sv; } catch(e){}
+  var $ = function(id){ return document.getElementById(id); };
+  var L = function(){ return I18N[lang]; };
+  var num = function(x, d){
+    var T = L(), s = x.toFixed(d), parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, T.th);
+    return parts.join(T.dec);
+  };
+  var kwTxt = function(p){ return p < 10 ? num(p, 1) : num(p, 0); };
+
+  function meanFlow(){
+    if (st.mode === 'know') return st.qm;
+    var q = 0.8*st.bw*st.dp*(10/st.ft)*1000;
+    return q / REG[st.reg][st.mm];
+  }
+  function calc(){
+    var mean = meanFlow(), k = REG[st.reg], Hn = HN*st.hg;
+    var avail = k.map(function(c){ return mean*c*(1 - st.eco/100); }); // L/s
+    var sorted = avail.slice().sort(function(a,b){ return b - a; });
+    var qd = {min: sorted[11], bal: sorted[7], max: sorted[0]};
+    function res(Q){
+      var used = avail.map(function(a){ return Math.min(a, Q); });
+      var pm = used.map(function(u){ return 9.81*(u/1000)*Hn*ETA; });
+      var P = 9.81*(Q/1000)*Hn*ETA;
+      var E = pm.reduce(function(s, p, i){ return s + p*DAYS[i]*24; }, 0)/1000; // MWh
+      return {Q:Q, used:used, pm:pm, P:P, E:E, cf: P > 0 ? E*1000/(P*8760) : 0};
+    }
+    return {mean:mean, avail:avail, Hn:Hn, opts:{min:res(qd.min), bal:res(qd.bal), max:res(qd.max)}};
+  }
+
+  function chart(c, r){
+    var T = L(), W = 760, H = 300, x0 = 44, x1 = 748, y0 = 26, y1 = 262;
+    var mx = Math.max.apply(null, c.avail)*1.08 || 1;
+    var y = function(v){ return y1 - v/mx*(y1 - y0); };
+    var bw = (x1 - x0)/12, g = '';
+    var step = Math.pow(10, Math.floor(Math.log10(mx))); if (mx/step < 3) step /= 2;
+    for (var t = 0; t <= mx; t += step){
+      g += '<line x1="'+x0+'" x2="'+x1+'" y1="'+y(t).toFixed(1)+'" y2="'+y(t).toFixed(1)+'" stroke="#E2DED4" stroke-width="1"/>'+
+           '<text x="'+(x0-6)+'" y="'+(y(t)+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="#56595D" font-family="IBM Plex Mono, monospace">'+num(t, 0)+'</text>';
+    }
+    g += '<text x="'+x0+'" y="14" font-size="11" fill="#56595D" font-family="IBM Plex Mono, monospace">'+T.ls+'</text>';
+    for (var i = 0; i < 12; i++){
+      var bx = x0 + i*bw + bw*0.14, w = bw*0.72;
+      g += '<rect x="'+bx.toFixed(1)+'" y="'+y(c.avail[i]).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(y1 - y(c.avail[i])).toFixed(1)+'" fill="#B9CFDB"/>';
+      g += '<rect x="'+bx.toFixed(1)+'" y="'+y(r.used[i]).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(y1 - y(r.used[i])).toFixed(1)+'" fill="#2E6684"/>';
+      var py = Math.min(y(c.avail[i]), y(r.Q)) - 6;
+      g += '<text x="'+(bx + w/2).toFixed(1)+'" y="'+Math.max(12, py).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="500" fill="#8A5A1E" font-family="IBM Plex Mono, monospace">'+kwTxt(r.pm[i])+'</text>';
+      g += '<text x="'+(bx + w/2).toFixed(1)+'" y="'+(y1 + 18)+'" text-anchor="middle" font-size="12" fill="#1C1F23" font-family="Golos Text, sans-serif">'+T.mshort[i]+'</text>';
+    }
+    g += '<line x1="'+x0+'" x2="'+x1+'" y1="'+y1+'" y2="'+y1+'" stroke="#1C1F23" stroke-width="1.5"/>';
+    g += '<line x1="'+x0+'" x2="'+x1+'" y1="'+y(r.Q).toFixed(1)+'" y2="'+y(r.Q).toFixed(1)+'" stroke="#9E3B26" stroke-width="2.5" stroke-dasharray="8 5"/>';
+    var svg = $('chart');
+    svg.innerHTML = '<desc id="chartDesc">'+T.chartDesc+'</desc>' + g;
+  }
+
+  function render(){
+    var T = L(), c = calc(), r = c.opts[st.opt];
+    $('qm').value = st.qm; $('bw').value = st.bw; $('dp').value = st.dp; $('ft').value = st.ft; $('mm').value = st.mm; $('hg').value = st.hg; $('eco').value = st.eco;
+    $('qmOut').textContent = num(st.qm, 0) + ' ' + T.ls;
+    $('bwOut').textContent = num(st.bw, 1) + ' ' + T.m; $('dpOut').textContent = num(st.dp, 2) + ' ' + T.m; $('ftOut').textContent = st.ft + ' ' + T.s;
+    $('hgOut').textContent = st.hg + ' ' + T.m; $('ecoOut').textContent = st.eco + '%';
+    $('knowBox').hidden = st.mode !== 'know'; $('measureBox').hidden = st.mode !== 'measure';
+    if (st.mode === 'measure'){ var q = 0.8*st.bw*st.dp*(10/st.ft)*1000; $('measured').textContent = T.measured(num(q, 0), num(c.mean, 0)); }
+    document.querySelectorAll('[data-mode]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.mode === st.mode)); });
+    document.querySelectorAll('[data-reg]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.reg === st.reg)); });
+    document.querySelectorAll('[data-opt]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.opt === st.opt)); });
+    $('pMin').textContent = kwTxt(c.opts.min.P); $('pBal').textContent = kwTxt(c.opts.bal.P); $('pMax').textContent = kwTxt(c.opts.max.P);
+    $('vP').textContent = kwTxt(r.P) + ' ' + T.kw;
+    $('vE').textContent = (r.E < 10 ? num(r.E, 1) : num(r.E, 0)) + ' ' + T.mwh;
+    $('vCF').textContent = num(r.cf*100, 0) + '%';
+    $('vW').textContent = kwTxt(r.pm[0]) + ' ' + T.kw;
+    var winter = Math.floor(r.pm[0]/HOME), summer = Math.floor(Math.max.apply(null, r.pm)/HOME);
+    $('homes').textContent = T.homes(winter, summer);
+    $('verdict').textContent = r.P < 1 ? T.vLow : ({min:T.vMin, bal:T.vBal, max:T.vMax})[st.opt];
+    $('lg3').textContent = T.lg3 + ': ' + num(r.Q, 0) + ' ' + T.ls;
+    chart(c, r);
+  }
+
+  function applyLang(){
+    var T = L();
+    document.documentElement.lang = lang; document.title = T.docTitle;
+    document.querySelectorAll('[data-i18n]').forEach(function(el){ var v = T[el.dataset.i18n]; if (typeof v === 'string') el.textContent = v; });
+    document.querySelectorAll('[data-i18n-label]').forEach(function(el){ el.setAttribute('aria-label', T[el.dataset.i18nLabel]); });
+    document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+    var sel = $('mm'); sel.innerHTML = '';
+    T.months.forEach(function(m, i){ var o = document.createElement('option'); o.value = i; o.textContent = m; sel.appendChild(o); });
+    render();
+  }
+
+  ['qm','bw','dp','ft','hg','eco'].forEach(function(k){ $(k).addEventListener('input', function(e){ st[k] = +e.target.value; render(); }); });
+  $('mm').addEventListener('change', function(e){ st.mm = +e.target.value; render(); });
+  document.querySelectorAll('[data-mode]').forEach(function(b){ b.addEventListener('click', function(){ st.mode = b.dataset.mode; render(); }); });
+  document.querySelectorAll('[data-reg]').forEach(function(b){ b.addEventListener('click', function(){ st.reg = b.dataset.reg; render(); }); });
+  document.querySelectorAll('[data-opt]').forEach(function(b){ b.addEventListener('click', function(){ st.opt = b.dataset.opt; render(); }); });
+  document.querySelectorAll('.lang button').forEach(function(b){ b.addEventListener('click', function(){ lang = b.dataset.lang; try { localStorage.setItem('ges-kubat-lang', lang); } catch(e){} applyLang(); }); });
+  $('reset').addEventListener('click', function(){ st = Object.assign({}, DEF); render(); });
+
+  var idle;
+  function touch(){ clearTimeout(idle); idle = setTimeout(function(){ st = Object.assign({}, DEF); render(); }, 120000); }
+  ['pointerdown','keydown','input','change'].forEach(function(ev){ document.addEventListener(ev, touch, {passive:true}); });
+  touch();
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); } catch(e){}
+
+  applyLang();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,518 @@
+<!doctype html><html lang="ky"><head><meta charset="utf-8">
+<title>Дарыялар жана ГЭС картасы</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: kiosk for a tablet, same family as the other exhibit pages — Kyrgyzstan map with tappable rivers on the left, river card + hydro calculator on the right; stacks on phones.
+   Single light look on purpose, matching the poster series. Three languages: KY / RU / EN. */
+:root{
+  --paper:#F5F3EE; --panel:#E8E4DA; --ink:#1C1F23; --ink-2:#3A3D41; --muted:#56595D; --rule:#C9C4B8;
+  --land:#EFE7D6; --land-edge:#8A7C66; --water:#2E6684; --lake:#9DBACB; --volt:#E0A458; --volt-ink:#8A5A1E; --bad:#9E3B26;
+  --f-display:'Unbounded', 'Arial Black', sans-serif; --f-body:'Golos Text', 'Segoe UI', system-ui, sans-serif; --f-mono:'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme:light;
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 28px}
+.wrap{max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px}
+header > div:first-child{min-width:0;flex:1 1 420px}
+h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(28px,4vw,46px);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.eyebrow{font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{margin:6px 0 0;color:var(--ink-2);max-width:66ch}
+.lang{display:flex;gap:6px}
+.lang button{font:inherit;font-family:var(--f-mono);font-weight:500;font-size:15px;letter-spacing:.06em;min-width:64px;min-height:48px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+
+.mapcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.map{background:#DCE6EA;border:1px solid var(--rule);position:relative}
+.map svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.river{fill:none;stroke:var(--water);stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:stroke .2s}
+.river.sel{stroke:var(--volt)}
+.hit{fill:none;stroke:transparent;stroke-width:22;stroke-linecap:round;cursor:pointer;pointer-events:stroke}
+.hit:focus-visible{outline:none;stroke:rgba(224,164,88,.35)}
+.maphint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--ink-2);background:rgba(245,243,238,.9);padding:4px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:14px;font-weight:500;min-height:44px;padding:4px 12px;border:2px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.chips button small{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:#FFFFFF;box-shadow:inset 0 -4px 0 var(--volt)}
+.chips button:focus-visible,.lang button:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+.note{font-size:13px;color:var(--muted);line-height:1.4}
+
+.panel{background:var(--panel);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.rname{font-family:var(--f-display);font-weight:700;font-size:32px;line-height:1.1}
+.rmeta{font-size:14px;color:var(--ink-2);line-height:1.4}
+.flow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.flow .q{font-family:var(--f-display);font-weight:700;font-size:40px;color:var(--water);font-variant-numeric:tabular-nums}
+.flow .u{font-size:16px;color:var(--ink-2)}
+.posts{display:flex;flex-direction:column;gap:6px}
+.posts .pt{font-size:13px;font-weight:600;color:var(--ink-2)}
+.posts button{font:inherit;font-size:14px;text-align:left;min-height:44px;border:2px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer;padding:4px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.posts button[aria-pressed=true]{border-color:var(--ink);background:#FFFFFF}
+.posts button:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+.posts .bar{grid-column:1 / -1;height:6px;background:var(--panel)}
+.posts .bar i{display:block;height:100%;background:var(--water)}
+.posts .qv{font-family:var(--f-mono);font-weight:500}
+.perm{background:var(--paper);padding:10px 12px;font-size:15px;line-height:1.4}
+.perm b{font-family:var(--f-mono);font-weight:500}
+.ctl{display:flex;flex-direction:column;gap:4px}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctl label{font-weight:600;font-size:17px}
+.ctl output{font-family:var(--f-mono);font-weight:500;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hint{font-size:13px;color:var(--muted);line-height:1.35}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;background:var(--rule)}
+input[type=range]::-moz-range-track{height:10px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--ink);border:4px solid var(--paper);margin-top:-13px}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--ink);border:4px solid var(--paper)}
+input[type=range]:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+.result{background:#FFFFFF;border:2px solid var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.result .lbl{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.result .p{font-family:var(--f-display);font-weight:700;font-size:44px;line-height:1;color:var(--volt-ink);font-variant-numeric:tabular-nums}
+.result .p small{font-size:20px;margin-left:6px}
+.chip{display:inline-block;align-self:flex-start;padding:4px 10px;font-weight:600;font-size:14px;background:var(--volt);color:var(--ink)}
+.homes{font-size:15px;color:var(--ink-2)}
+.verdict{font-size:16px;line-height:1.45;font-weight:500;text-wrap:pretty}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat b{font-family:var(--f-display);font-weight:700;font-size:24px;line-height:1.1;color:var(--water)}
+.stat span{font-size:13px;color:var(--ink-2);line-height:1.3}
+.statsrc{font-size:12px;color:var(--muted)}
+.hpp{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 14px;font-size:13px;color:var(--ink-2)}
+.hpp div{display:flex;gap:8px;align-items:baseline}
+.hpp i{font-style:normal;font-family:var(--f-mono);font-weight:500;background:var(--bad);color:#fff;min-width:20px;text-align:center;font-size:12px;padding:0 4px}
+.hpp-title{font-weight:600;font-size:15px}
+.src{font-size:12px;color:var(--muted);line-height:1.4;border-top:1px solid var(--rule);padding-top:8px}
+.src a{color:var(--volt-ink)}
+details{border-top:1px solid var(--rule);padding-top:12px;font-size:15px;color:var(--ink-2)}
+summary{cursor:pointer;font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6A4512;min-height:32px}
+details p{max-width:95ch}
+footer{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><a href="/#models" id="bk" style="display:block;padding:12px 18px;background:#06323a;color:#fff;font:600 15px/1.3 'IBM Plex Sans','Segoe UI',Arial,sans-serif;text-decoration:none">← kanetova.kg</a>
+<script>(function(){var l=(location.search.match(/lang=(ru|ky|en)/)||[])[1]||"ru";document.documentElement.lang=l;document.getElementById("bk").href=l=="ru"?"/#models":"/"+l+".html#models"})()</script>
+
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow" data-i18n="eyebrow"></div>
+      <h1 data-i18n="title">Дарыялар жана ГЭС картасы</h1>
+      <p class="lead" data-i18n="lead"></p>
+    </div>
+    <div class="lang" role="group" aria-label="Тил · Язык · Language">
+      <button type="button" data-lang="ky" aria-pressed="true">КЫР</button>
+      <button type="button" data-lang="ru" aria-pressed="false">РУС</button>
+      <button type="button" data-lang="en" aria-pressed="false">ENG</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b data-i18n="s1v"></b><span data-i18n="s1"></span></div>
+    <div class="stat"><b data-i18n="s2v"></b><span data-i18n="s2"></span></div>
+    <div class="stat"><b>8–9,5%</b><span data-i18n="s3"></span></div>
+    <div class="stat"><b>3%</b><span data-i18n="s4"></span></div>
+  </div>
+  <div class="statsrc" data-i18n="statsrc"></div>
+
+  <div class="main">
+    <section class="mapcol" data-i18n-label="mapLbl">
+      <div class="map">
+        <svg id="map" viewBox="0 0 1020 520" role="group" aria-labelledby="mapTitle"><title id="mapTitle"></title></svg>
+        <div class="maphint" data-i18n="mapHint"></div>
+      </div>
+      <div class="chips" id="chips" role="group" data-i18n-label="chipsLbl"></div>
+      <div class="hpp-title" data-i18n="hppTitle"></div>
+      <div class="hpp" id="hppList"></div>
+      <div class="note" data-i18n="mapNote"></div>
+    </section>
+
+    <section class="panel" aria-live="polite">
+      <div>
+        <div class="rname" id="rName"></div>
+        <div class="rmeta" id="rMeta"></div>
+        <div class="rmeta" id="rGeo"></div>
+        <div class="rmeta" id="rBasin"></div>
+      </div>
+      <div class="flow"><span class="q" id="rQ"></span><span class="u" id="rQu"></span></div>
+      <div class="posts" id="posts" hidden></div>
+      <div class="perm" id="perm"></div>
+      <div class="ctl">
+        <div class="ctl-head"><label for="head" data-i18n="hLbl"></label><output id="headOut" for="head"></output></div>
+        <input id="head" type="range" min="2" max="200" step="1" value="40">
+        <div class="hint" data-i18n="hHint"></div>
+      </div>
+      <div class="ctl">
+        <div class="ctl-head"><label for="share" data-i18n="sLbl"></label><output id="shareOut" for="share"></output></div>
+        <input id="share" type="range" min="1" max="80" step="1" value="10">
+        <div class="hint" data-i18n="sHint"></div>
+      </div>
+      <div class="result">
+        <span class="lbl" data-i18n="pLbl"></span>
+        <span class="p"><span id="pVal"></span><small id="pUnit"></small></span>
+        <span class="chip" id="pChip"></span>
+      </div>
+      <div class="homes" id="homes"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="src" id="src"></div>
+    </section>
+  </div>
+
+  <details>
+    <summary data-i18n="specSum"></summary>
+    <p data-i18n="spec1"></p>
+    <p data-i18n="spec2"></p>
+  </details>
+
+  <footer><span style="flex:1 1 420px;min-width:0" data-i18n="org"></span><span data-i18n="idle"></span></footer>
+</div>
+
+<script>
+(function(){
+  var BORDER = [[74.20578,43.26721],[74.06708,43.18415],[73.92975,43.13306],[73.66058,43.06387],[73.55072,43.02272],[73.55347,42.96547],[73.52737,42.87496],[73.5054,42.77424],[73.46146,42.67335],[73.43262,42.55106],[73.51364,42.4569],[73.32275,42.47108],[73.21289,42.53386],[73.00278,42.55207],[72.88055,42.54802],[72.77481,42.60061],[72.67044,42.65416],[72.53449,42.6784],[72.27356,42.76012],[72.1637,42.75508],[72.04697,42.77121],[71.9426,42.80447],[71.66794,42.78633],[71.5773,42.77323],[71.47156,42.78835],[71.36719,42.78431],[71.2175,42.68748],[71.18179,42.61375],[71.04584,42.59758],[71.00189,42.55713],[71.05682,42.52677],[71.07605,42.4721],[70.95932,42.39912],[70.9195,42.36869],[70.87143,42.32302],[70.89615,42.27731],[70.94421,42.2641],[71.00739,42.27223],[71.05957,42.29153],[71.12686,42.28341],[71.21063,42.22242],[71.26282,42.20309],[71.24634,42.16035],[71.22299,42.13693],[71.16257,42.13184],[71.10901,42.11452],[71.06644,42.08396],[70.98953,42.03195],[70.86731,42.05235],[70.84808,41.9891],[70.83435,41.93191],[70.75882,41.93293],[70.6723,41.90841],[70.59128,41.82046],[70.51712,41.76926],[70.39215,41.68214],[70.26855,41.6062],[70.20813,41.61339],[70.18753,41.54045],[70.22461,41.49521],[70.36469,41.49006],[70.40588,41.46846],[70.54926,41.40861],[70.59476,41.45753],[70.72198,41.46429],[70.77858,41.38738],[70.77721,41.33155],[70.77252,41.27496],[70.80021,41.22878],[70.96276,41.16363],[71.07056,41.17625],[71.14542,41.15903],[71.19588,41.19571],[71.27662,41.1348],[71.31021,41.1293],[71.38367,41.15384],[71.45317,41.16239],[71.43131,41.18819],[71.44211,41.27193],[71.47334,41.30992],[71.5577,41.28881],[71.6116,41.3312],[71.6626,41.38239],[71.66585,41.40246],[71.66224,41.45272],[71.62001,41.47203],[71.70671,41.53462],[71.7324,41.51641],[71.72047,41.46468],[71.70423,41.39899],[71.7778,41.44376],[71.83411,41.3562],[71.89041,41.34589],[71.93024,41.29329],[71.86295,41.20036],[71.93848,41.1435],[72.07306,41.11971],[72.17606,41.16418],[72.21039,41.03586],[72.32437,41.03172],[72.43561,41.03172],[72.49329,40.99337],[72.59216,40.90625],[72.79266,40.85122],[72.95746,40.80653],[73.10989,40.83459],[73.13461,40.78262],[72.98355,40.76286],[72.86133,40.70875],[72.78992,40.67022],[72.74734,40.6077],[72.69379,40.59727],[72.66083,40.5138],[72.5798,40.53885],[72.4054,40.61916],[72.34222,40.60457],[72.41913,40.56076],[72.3793,40.51067],[72.44247,40.46993],[72.42188,40.40199],[72.29965,40.44486],[72.24609,40.48456],[72.12774,40.44705],[72.08679,40.40408],[71.96594,40.31514],[72.02637,40.2659],[71.94397,40.25438],[71.83548,40.24809],[71.70227,40.20825],[71.66794,40.268],[71.51825,40.22922],[71.39877,40.30781],[71.30951,40.30781],[71.21063,40.34445],[71.02798,40.28267],[70.9758,40.25438],[70.89602,40.15374],[70.79865,40.13059],[70.66163,40.08963],[70.56219,40.02532],[70.36362,40.07234],[70.24565,40.12286],[70.06272,40.20728],[69.77253,40.13582],[69.66604,40.112],[69.56835,40.10219],[69.52966,40.12128],[69.51213,40.08762],[69.50857,39.99427],[69.53737,39.93057],[69.46106,39.9134],[69.43222,39.98343],[69.37454,39.99396],[69.33486,39.91148],[69.25119,39.865],[69.27979,39.80115],[69.31274,39.73465],[69.32098,39.67443],[69.35944,39.59299],[69.3718,39.52311],[69.40887,39.54535],[69.47067,39.53688],[69.52698,39.54112],[69.57642,39.55488],[69.67529,39.57711],[69.80164,39.57076],[69.92661,39.57076],[70.05157,39.56547],[70.20813,39.575],[70.32623,39.55065],[70.42648,39.57711],[70.53223,39.61838],[70.68604,39.54641],[70.7753,39.39269],[70.93323,39.39269],[71.07742,39.42665],[71.20926,39.51675],[71.33423,39.57288],[71.49078,39.61627],[71.5361,39.51887],[71.66794,39.44468],[71.7572,39.45846],[71.80664,39.27266],[71.9165,39.2801],[72.04559,39.36722],[72.17606,39.26947],[72.26257,39.20459],[72.34497,39.33324],[72.48367,39.37465],[72.60178,39.36509],[72.70477,39.39482],[72.83524,39.35766],[72.95609,39.35023],[73.1044,39.3704],[73.21838,39.36085],[73.34335,39.398],[73.42438,39.4415],[73.50677,39.468],[73.67432,39.47437],[73.8913,39.54853],[73.91602,39.73254],[73.84460,39.81698],[73.98468,40.01289],[74.03687,40.09488],[74.25659,40.13269],[74.34448,40.10329],[74.59717,40.27953],[74.79492,40.35282],[74.90479,40.34654],[74.81689,40.52006],[75.0174,40.44904],[75.25085,40.46576],[75.44312,40.58058],[75.62164,40.61604],[75.71503,40.48038],[75.67932,40.34026],[75.92651,40.2921],[76.01715,40.35492],[76.16821,40.36538],[76.32751,40.39049],[76.41541,40.38212],[76.54724,40.52633],[76.65436,40.62855],[76.72302,40.83459],[76.78894,40.95501],[76.86859,41.01928],[77.10754,41.05243],[77.25037,41.02343],[77.39319,41.03379],[77.70355,41.01099],[77.81616,41.13523],[78.13477,41.23238],[78.23364,41.39535],[78.56873,41.47772],[78.86536,41.58669],[79.10431,41.71393],[79.3158,41.79998],[79.4339,41.84706],[79.85138,42.02481],[79.98596,42.04317],[80.24689,42.05949],[80.13993,42.16841],[80.11505,42.28036],[80.08484,42.32403],[79.96674,42.43359],[79.75662,42.45285],[79.63989,42.45589],[79.50394,42.45791],[79.40918,42.54499],[79.28009,42.62487],[79.20044,42.80447],[78.96698,42.77827],[78.79669,42.8085],[78.66898,42.81656],[78.59482,42.84778],[78.45337,42.88703],[78.31467,42.85583],[78.17047,42.86087],[78.02353,42.86389],[77.93976,42.87697],[77.81342,42.89307],[77.67471,42.91319],[77.54562,42.93833],[77.44125,42.92727],[77.29706,42.90917],[77.15561,42.94537],[77.01416,42.96446],[76.84662,42.98054],[76.75049,42.92325],[76.57059,42.90615],[76.44424,42.882],[76.30142,42.87496],[76.1998,42.9152],[75.95261,42.9323],[75.79193,42.90112],[75.48569,42.84174],[75.23438,42.85583],[74.92401,42.96748],[74.67682,43.0438],[74.58206,43.12905],[74.40765,43.17914],[74.30191,43.22119],[74.22501,43.25421]];
+  var LAKES = [
+    [[76.2,42.45],[76.45,42.6],[76.8,42.66],[77.1,42.68],[77.5,42.67],[77.9,42.6],[78.2,42.53],[78.33,42.47],[78.15,42.38],[77.85,42.25],[77.5,42.18],[77.1,42.13],[76.75,42.17],[76.4,42.27]],
+    [[72.62,41.72],[72.75,41.84],[72.95,41.89],[73.15,41.85],[73.05,41.78],[72.85,41.74]],
+    [[74.92,41.84],[75.05,41.88],[75.25,41.87],[75.32,41.82],[75.18,41.78],[75.0,41.79]]
+  ];
+  var CITIES = [
+    {n:{ky:'Бишкек',ru:'Бишкек',en:'Bishkek'}, c:[74.59,42.87], cap:true},
+    {n:{ky:'Ош',ru:'Ош',en:'Osh'}, c:[72.80,40.53]},
+    {n:{ky:'Жалал-Абад',ru:'Джалал-Абад',en:'Jalal-Abad'}, c:[72.99,40.93]},
+    {n:{ky:'Нарын',ru:'Нарын',en:'Naryn'}, c:[75.99,41.43]},
+    {n:{ky:'Каракол',ru:'Каракол',en:'Karakol'}, c:[78.39,42.49]},
+    {n:{ky:'Талас',ru:'Талас',en:'Talas'}, c:[72.24,42.52]},
+    {n:{ky:'Баткен',ru:'Баткен',en:'Batken'}, c:[70.82,40.06]}
+  ];
+  var LAKE_NAMES = [
+    {n:{ky:'Ысык-Көл',ru:'Иссык-Куль',en:'Issyk-Kul'}, c:[77.25,42.42]},
+    {n:{ky:'Токтогул суу сактагычы',ru:'Токтогульское вдхр.',en:'Toktogul Reservoir'}, c:[72.9,41.98]},
+    {n:{ky:'Соң-Көл',ru:'Сон-Куль',en:'Song-Köl'}, c:[75.12,41.98]}
+  ];
+  var WP_RU = 'https://ru.wikipedia.org/wiki/', WP_EN = 'https://en.wikipedia.org/wiki/';
+  var TB = ['География Кыргызской Республики, ч. 1 (КРСУ, 2021)', null];
+  var RIVERS = [
+    {id:'naryn', len:616, area:50.1, n:{ky:'Нарын',ru:'Нарын',en:'Naryn'}, q:429, at:'kg', src:TB,
+      posts:[
+        {no:38, n:{ky:'Нарын шаары',ru:'г. Нарын',en:'Naryn town'}, area:10500, q:88.4, y:'1932–1962'},
+        {no:39, n:{ky:'Көкжерти куйган жер',ru:'устье р. Кекджерты',en:'Kökjerti mouth'}, area:14900, q:106, y:'1942–1962'},
+        {no:40, n:{ky:'Көкирим куйган жер',ru:'устье р. Кёкирим',en:'Kökirim mouth'}, area:34600, q:207, y:'1935–1962'},
+        {no:41, n:{ky:'Көкөмерен куйган жер',ru:'устье р. Кёкёмерен',en:'Kökömeren mouth'}, area:45200, q:318, y:'1935–1946'},
+        {no:42, n:{ky:'Алексеевка айылы',ru:'с. Алексеевка',en:'Alekseevka'}, area:52000, q:395, y:'1933–1962'},
+        {no:44, n:{ky:'Жогорку Үч-Коргон',ru:'Верхне-Учкурганская',en:'Upper Uch-Korgon'}, area:58200, q:499, y:'1953–1961'}
+      ],
+      p:[[78.15,41.85],[77.6,41.62],[77.0,41.5],[76.3,41.45],[75.99,41.42],[75.5,41.40],[75.25,41.36],[74.9,41.45],[74.5,41.42],[74.03,41.40],[73.6,41.55],[73.2,41.75],[72.9,41.80],[72.66,41.67],[72.4,41.5],[72.23,41.35],[72.15,41.2],[72.08,41.12]]},
+    {id:'kichinaryn', n:{ky:'Кичи Нарын',ru:'Малый Нарын',en:'Kichi Naryn'}, q:43.0, at:'kg', src:TB,
+      posts:[{no:49, n:{ky:'Чоң Нарынга куйган жер',ru:'устье',en:'mouth'}, area:3870, q:43.0, y:'1942–1962'}],
+      p:[[77.6,41.88],[77.0,41.7],[76.6,41.55],[76.32,41.46]]},
+    {id:'uzunakmat', n:{ky:'Узун-Акмат',ru:'Узунахмат',en:'Uzun-Akmat'}, q:29.5, at:'kg', src:TB,
+      posts:[{no:116, n:{ky:'Устасай куйган жер',ru:'устье р. Устасай',en:'Ustasai mouth'}, area:1790, q:29.5, y:'1935–1962'}],
+      p:[[72.6,42.25],[72.85,42.05],[73.0,41.88]]},
+    {id:'saryjaz', n:{ky:'Сарыжаз',ru:'Сары-Джаз',en:'Sary-Jaz'}, q:140, at:'border', src:TB,
+      p:[[79.9,42.28],[79.4,42.22],[79.15,42.1],[79.2,41.95],[79.36,41.83]]},
+    {id:'karadarya', len:189, area:16.2, n:{ky:'Кара-Дарыя',ru:'Кара-Дарья',en:'Kara-Darya'}, q:122, at:'kg', src:TB,
+      p:[[73.58,40.66],[73.30,40.77],[73.02,40.79]]},
+    {id:'chatkal', len:155, area:6.9, n:{ky:'Чаткал',ru:'Чаткал',en:'Chatkal'}, q:122, at:'kg', src:TB,
+      p:[[71.55,42.05],[71.2,41.85],[70.95,41.72],[70.65,41.6],[70.4,41.5]]},
+    {id:'kokomeren', len:108, area:8.3, n:{ky:'Көкөмерен',ru:'Кокомерен',en:'Kökömeren'}, q:80.3, at:'kg', src:TB,
+      posts:[{no:100, n:{ky:'Жумгол куйгандан 0,5 км төмөн',ru:'в 0,5 км ниже устья р. Джумгол',en:'0.5 km below the Jumgal mouth'}, area:8440, q:80.3, y:'1934–1962'}],
+      p:[[73.75,42.18],[74.15,42.1],[74.45,41.95],[74.42,41.72],[74.32,41.43]]},
+    {id:'chuy', len:221, area:22.8, n:{ky:'Чүй',ru:'Чу',en:'Chüy'}, q:62, at:'afterck', src:TB,
+      p:[[75.76,42.21],[76.0,42.35],[76.1,42.47],[75.9,42.62],[75.69,42.78],[75.3,42.85],[74.92,42.97],[74.62,43.07]]},
+    {id:'kyzylsuu', n:{ky:'Кызыл-Суу (Алай)',ru:'Кызыл-Суу (Алайская)',en:'Kyzyl-Suu (Alay)'}, q:56.5, at:'border', src:TB,
+      p:[[73.8,39.62],[73.25,39.68],[72.7,39.62],[72.2,39.55],[71.76,39.46]]},
+    {id:'tar', n:{ky:'Тар',ru:'Тар',en:'Tar'}, q:45.7, at:'kg', src:TB,
+      posts:[{no:133, n:{ky:'Чолма айылы',ru:'кишл. Чолма',en:'Cholma'}, area:3840, q:45.7, y:'1939–1962'}],
+      p:[[75.35,40.95],[74.6,40.92],[74.0,40.78],[73.58,40.66]]},
+    {id:'sokh', n:{ky:'Сох',ru:'Сох',en:'Sokh'}, q:42.1, at:'kg', src:TB,
+      p:[[71.25,39.62],[71.15,39.85],[71.1,40.08],[71.03,40.28]]},
+    {id:'jazy', n:{ky:'Жазы',ru:'Яссы (Джазы)',en:'Jazy'}, q:34.8, at:'kg', src:TB,
+      posts:[{no:140, n:{ky:'Өзгөн шаары',ru:'г. Узген',en:'Uzgen'}, q:31.7, y:'1927–1962'}],
+      p:[[74.0,41.28],[73.65,41.02],[73.33,40.8]]},
+    {id:'talas', len:294, area:10.8, n:{ky:'Талас',ru:'Талас',en:'Talas'}, q:33, at:'kg', src:TB,
+      p:[[73.05,42.38],[72.6,42.47],[72.24,42.53],[71.75,42.62],[71.33,42.76]]},
+    {id:'atbashy', n:{ky:'Ат-Башы',ru:'Ат-Баши',en:'At-Bashy'}, q:33.2, at:'kg', src:TB,
+      posts:[{no:77, n:{ky:'Жаңы-Жол (Жаңгизтал) айылы',ru:'кишл. Джангизтал',en:'Janyzhol (Jangiztal)'}, area:5540, q:33.2, y:'1936–1962'}],
+      p:[[76.7,40.92],[76.1,41.08],[75.8,41.17],[75.42,41.37]]},
+    {id:'engilchek', n:{ky:'Эңилчек',ru:'Иныльчек',en:'Engilchek'}, q:30, at:'kg', src:TB,
+      p:[[80.05,42.15],[79.6,42.12],[79.2,42.05]]},
+    {id:'karaunkur', n:{ky:'Кара-Үңкүр',ru:'Кара-Ункур',en:'Kara-Ünkür'}, q:29.5, at:'kg', src:TB,
+      posts:[{no:153, n:{ky:'Чаркаса айылы',ru:'кишл. Чарвак',en:'Charvak'}, q:29.1, y:'1925–1962'}],
+      p:[[73.4,41.55],[73.0,41.25],[72.78,41.02],[72.78,40.87]]},
+    {id:'kurshab', n:{ky:'Куршаб',ru:'Куршаб',en:'Kurshab'}, q:26.2, at:'kg', src:TB,
+      posts:[{no:146, n:{ky:'Гүлчө айылы (2 км жогору)',ru:'с. Гульча, 2 км выше',en:'Gulcha (2 km upstream)'}, q:16.6, y:'1938–1962'},
+             {no:148, n:{ky:'Кочкор-Ата айылы',ru:'кишл. Кочкор-Ата',en:'Kochkor-Ata'}, q:24.6, y:'1928–1947'}],
+      p:[[73.5,39.95],[73.45,40.32],[73.2,40.6],[73.15,40.78]]},
+    {id:'jyrgalang', n:{ky:'Жыргалаң',ru:'Джергалан',en:'Jyrgalang'}, q:22.5, at:'kg', src:TB,
+      p:[[79.1,42.62],[78.7,42.6],[78.33,42.52]]},
+    {id:'chongkemin', n:{ky:'Чоң-Кемин',ru:'Чон-Кемин',en:'Chong-Kemin'}, q:21.7, at:'kg', src:TB,
+      p:[[77.1,42.85],[76.5,42.82],[76.0,42.78],[75.72,42.77]]},
+    {id:'akbuura', n:{ky:'Ак-Буура',ru:'Ак-Буура',en:'Ak-Buura'}, q:21.4, at:'kg', src:TB,
+      posts:[{no:159, n:{ky:'Төлөйкөн айылы',ru:'кишл. Тулекен',en:'Töloikön'}, q:21.4, y:'1930–1962'}],
+      p:[[73.25,39.95],[73.05,40.22],[72.82,40.48],[72.72,40.6]]},
+    {id:'karakulja', n:{ky:'Кара-Кулжа',ru:'Кара-Кулжа',en:'Kara-Kulja'}, q:21.3, at:'kg', src:TB,
+      p:[[74.1,40.35],[73.85,40.5],[73.58,40.66]]},
+    {id:'isfayram', n:{ky:'Исфайрам-Сай',ru:'Исфайрам-Сай',en:'Isfayram-Sai'}, q:21.1, at:'kg', src:TB,
+      posts:[{no:172, n:{ky:'Үч-Коргон айылы',ru:'с. Уч-Курган',en:'Üch-Korgon'}, q:22.0, y:'1925–1962'}],
+      p:[[72.1,39.7],[71.95,40.0],[71.85,40.25]]},
+    {id:'isfara', n:{ky:'Исфара',ru:'Исфара',en:'Isfara'}, q:14.6, at:'border', src:TB,
+      posts:[{no:213, n:{ky:'Таш-Коргон айылы',ru:'кишл. Таш-Курган',en:'Tash-Korgon'}, q:14.6, y:'1910–1962'}],
+      p:[[70.78,39.62],[70.7,39.8],[70.64,39.97],[70.6,40.1]]},
+    {id:'kogart', n:{ky:'Көгарт',ru:'Кугарт',en:'Kögart'}, q:18.1, at:'kg', kugart:true, src:TB,
+      posts:[{no:150, n:{ky:'Михайловка айылы',ru:'с. Михайловское',en:'Mikhailovka'}, q:18.3, y:'1925–1962'}],
+      p:[[73.75,41.40],[73.45,41.12],[73.2,40.98],[72.92,40.88],[72.88,40.83]]},
+    {id:'kochkor', n:{ky:'Кочкор',ru:'Кочкорка',en:'Kochkor'}, q:12.3, at:'kg', src:TB,
+      p:[[75.3,42.08],[75.55,42.15],[75.76,42.21]]},
+    {id:'tup', n:{ky:'Түп',ru:'Тюп',en:'Tüp'}, q:10.6, at:'kg', src:TB,
+      p:[[78.95,42.82],[78.6,42.76],[78.36,42.68],[78.25,42.56]]},
+    {id:'karakol', n:{ky:'Каракол',ru:'Каракол',en:'Karakol'}, q:6.6, at:'kg', src:TB,
+      p:[[78.55,42.2],[78.45,42.38],[78.36,42.5]]},
+    {id:'alamudun', n:{ky:'Аламүдүн',ru:'Аламедин',en:'Alamüdün'}, q:6.33, at:'kg', src:TB,
+      p:[[74.75,42.55],[74.68,42.75],[74.65,42.9],[74.63,43.04]]},
+    {id:'jetioguz', n:{ky:'Жети-Өгүз',ru:'Джеты-Огуз',en:'Jeti-Ögüz'}, q:5.26, at:'kg', src:TB,
+      p:[[78.3,42.12],[78.22,42.28],[78.15,42.38]]},
+    {id:'alaarcha', n:{ky:'Ала-Арча',ru:'Ала-Арча',en:'Ala-Archa'}, q:4.17, at:'kg', src:TB,
+      p:[[74.48,42.55],[74.55,42.75],[74.52,42.92],[74.5,43.05]]}
+  ];
+  var ETA = 0.65, HN = 0.9, HOME = 0.3;
+  var BASINS = {
+    naryn:{n:{ky:'Нарын',ru:'Нарын',en:'Naryn'}, v:14.6, p:30.0},
+    fergana:{n:{ky:'Фергана өрөөнүнүн дарыялары',ru:'реки Ферганской долины',en:'Fergana Valley rivers'}, v:12.4, p:25.5},
+    chatkal:{n:{ky:'Чаткал',ru:'Чаткал',en:'Chatkal'}, v:2.74, p:5.65},
+    chu:{n:{ky:'Чүй',ru:'Чу',en:'Chüy'}, v:3.84, p:7.90},
+    talas:{n:{ky:'Талас',ru:'Талас',en:'Talas'}, v:1.72, p:3.54},
+    issykkul:{n:{ky:'Ысык-Көл',ru:'Иссык-Куль',en:'Issyk-Kul'}, v:3.96, p:8.15},
+    tarim:{n:{ky:'Тарим',ru:'Тарим',en:'Tarim'}, v:6.99, p:14.4},
+    kyzylsuu:{n:{ky:'Кызыл-Суу (Алай)',ru:'Кызыл-Суу (Алайская)',en:'Kyzyl-Suu (Alay)'}, v:1.98, p:4.10}
+  };
+  var RBASIN = {isfara:'fergana', uzunakmat:'naryn', kichinaryn:'naryn', saryjaz:'tarim', kyzylsuu:'kyzylsuu', karaunkur:'fergana', kurshab:'fergana', karakulja:'fergana', isfayram:'fergana', jyrgalang:'issykkul', tup:'issykkul', karakol:'issykkul', alaarcha:'chu', naryn:'naryn', kokomeren:'naryn', atbashy:'naryn', chatkal:'chatkal', chuy:'chu', chongkemin:'chu', kochkor:'chu', alamudun:'chu', talas:'talas',
+    karadarya:'fergana', tar:'fergana', jazy:'fergana', kogart:'fergana', akbuura:'fergana', sokh:'fergana', jetioguz:'issykkul', engilchek:'tarim'};
+  var HPPS = [
+    {n:{ky:'Токтогул',ru:'Токтогульская',en:'Toktogul'}, mw:1200, c:[72.66,41.67]},
+    {n:{ky:'Күрпсай',ru:'Курпсайская',en:'Kürpsai'}, mw:800, c:[72.46,41.52]},
+    {n:{ky:'Таш-Көмүр',ru:'Таш-Кумырская',en:'Tash-Kömür'}, mw:450, c:[72.27,41.38]},
+    {n:{ky:'Шамалды-Сай',ru:'Шамалды-Сайская',en:'Shamaldy-Sai'}, mw:240, c:[72.19,41.23]},
+    {n:{ky:'Үч-Коргон',ru:'Уч-Курганская',en:'Uch-Korgon'}, mw:180, c:[72.11,41.14]},
+    {n:{ky:'Камбар-Ата-2',ru:'Камбар-Ата 2',en:'Kambar-Ata-2'}, mw:120, c:[73.3,41.77]},
+    {n:{ky:'Ат-Башы',ru:'Атбашинская',en:'At-Bashy'}, mw:40, c:[75.75,41.13]}
+  ];
+
+  var I18N = {
+    ky: {
+      docTitle:'Дарыялар жана ГЭС картасы', eyebrow:'Дарыялардын энергиясы · карта', title:'Дарыялар жана ГЭС картасы',
+      lead:'Картадан дарыяны тандаңыз: анын орточо суу агымы боюнча кандай кубаттуулуктагы ГЭС курууга мүмкүн экенин эсептейбиз.',
+      mapLbl:'Кыргызстандын картасы', chipsLbl:'Дарыялардын тизмеси', mapTitle:'Кыргызстандын дарыялары',
+      mapHint:'Дарыяны басыңыз', mapNote:'Чек ара — так маалымат; дарыялардын сызыктары схемалык. Сандар — көп жылдык орточо агым, ар бир дарыяда өлчөнгөн жери ар башка.',
+      at:{kg:'Кыргызстандын аймагындагы орточо агым', border:'чек арада өлчөнгөн', afterck:'Чоң-Кемин куйгандан кийинки агым', mouth:'куймасында (оозунда) өлчөнгөн', mountains:'тоодон чыккан жерде өлчөнгөн', uchtepa:'Учтепе бекетинде (Өзбекстан) өлчөнгөн', upper:'жогорку агымында өлчөнгөн', osh:'Төлөйкөн бекетинде (Ош) өлчөнгөн', none:'өлчөнгөн жери көрсөтүлгөн эмес'},
+      qUnit:'м³/с — орточо агым', kugart:'Жер көчкүлөр боюнча илимий полигон ушул алапта.',
+      postsT:'Гидропосттор (басып тандаңыз):', post:function(n,a,y){ return 'Гидропост: '+n+(a?' · бассейни '+a+' км²':'')+' · '+y+'-жж. байкоо'; }, srcOGH:function(no){ return '«Ресурсы поверхностных вод СССР. Основные гидрологические характеристики». Т. 14, вып. 1 (1967), 3-таблица, пост № '+no; },
+      perm:function(kw){ return 'Ар бир метр бийиктик, дарыянын бүт суусу менен: <b>'+kw+'</b>'; },
+      hLbl:'Бийиктиктердин айырмасы (басым)', hHint:'Суу алгыч менен турбинанын ортосундагы бийиктик',
+      sLbl:'ГЭСке алынуучу суу', sHint:'Дарыянын агымынын канча бөлүгү түтүккө алынат. Калганы дарыяда калат.',
+      pLbl:'ГЭСтин болжолдуу кубаттуулугу',
+      cls:{pico:'пико ГЭС', micro:'микро ГЭС', mini:'мини ГЭС', small:'чакан ГЭС', large:'ири ГЭС'},
+      homes:function(n){ return 'Болжол менен '+n+' үйгө жетет (орточо жүк менен)'; },
+      v:{pico:'Бир нече үйдү же жайлоону жарыктандырууга жетет.', micro:'Чакан тоолуу айылды электр менен камсыз кылууга жетет.', mini:'Бир нече айылга же кичинекей ишканага жетет.', small:'Бул чакан ГЭС: долбоор үчүн гидрологиялык жана геологиялык изилдөө, мамлекеттик уруксат керек.', large:'Бул ири ГЭСтин масштабы: дарыяга, жер көчкү коркунучуна жана экологияга тийгизген таасирин терең изилдөө талап кылынат.'},
+      kw:'кВт', mw:'МВт', m:'м', srcLbl:'Агымдын булагы: ',
+      specSum:'Адистер үчүн: эсеп кантип түзүлгөн',
+      spec1:'P = η · ρ · g · Q · Hn, мында Q = дарыянын орточо агымы × алынуучу үлүш, Hn = 0,9 · H (түтүктөгү жоготуу 10%), η = 0,65. Бир үйгө орточо 0,3 кВт жүк. Класстар: пико < 5 кВт, микро 5–100 кВт, мини 0,1–1 МВт, чакан 1–30 МВт, ири > 30 МВт.',
+      spec2:'Агымдар — көп жылдык орточо маанилер, негизинен «География Кыргызской Республики» окуу китебинин (КРСУ, 2021) 5–9-таблицаларынан; Нарын бассейниндеги гидропосттор — «Ресурсы поверхностных вод СССР. ОГХ», т. 14, вып. 1 (1967). Сарыжаз: китептин текстинде 140 м³/с, таблицада 40 м³/с; анын куймалары Эңилчек (30) жана Коолу (9,2) эле 40тан ашкандыктан, 140 алынды. ГЭС курула турган жерде агым азыраак болушу мүмкүн. Кышында Тянь-Шандын дарыяларынын агымы орточодон бир топ аз. Чек ара: Natural Earth негизиндеги world-geojson маалыматы.',
+      org:'Кыргыз Республикасынын Президентине караштуу Кыргыз Республикасынын Улуттук илимдер академиясынын Аймактык бөлүмүнүн «Энергоресурстар жана геоэкология илимий борбору» мекемеси',
+      s1v:'48,6 км³', s1:'Кыргызстандын дарыяларынын жылдык агымы (≈1543 м³/с)', s2v:'142,5 млрд кВт·с', s2:'жылдык гидроэнергетикалык потенциал', s3:'азыр колдонулат', s4:'гана өздөштүрүлгөн — кичи дарыялардын ресурсунан',
+      statsrc:'Булак: Аламанов С.К. «Трансграничные водные ресурсы Киргизии» (Кыргыз ССРинин атласы, гидрометкызмат жана ИВПиГЭ маалыматы боюнча).',
+      hppTitle:'Иштеп жаткан ири ГЭСтер (орду болжолдуу)', mwU:'МВт',
+      basin:function(n,v,p){ return 'Бассейн: '+n+' — Кыргызстанда жылына '+v+' км³ суу пайда болот (өлкөнүн агымынын '+p+'%)'; },
+      geo:function(l,a){ return 'Кыргызстандын аймагында: узундугу '+l+' км, бассейни '+a+' миң км²'; }, geoSrc:'Узундук жана бассейн: ',
+      idle:'2 мүнөт тийбесе — баштапкы абалга кайтат', dec:',', th:' '
+    },
+    ru: {
+      docTitle:'Карта рек и ГЭС', eyebrow:'Энергия рек · карта', title:'Карта рек и ГЭС',
+      lead:'Выберите реку на карте: по её среднему расходу рассчитаем, ГЭС какой мощности на ней можно построить.',
+      mapLbl:'Карта Кыргызстана', chipsLbl:'Список рек', mapTitle:'Реки Кыргызстана',
+      mapHint:'Нажмите на реку', mapNote:'Граница — точные данные; линии рек схематичны. Числа — среднемноголетний расход, место измерения у рек разное.',
+      at:{kg:'средний расход в пределах Кыргызстана', border:'измерен у границы', afterck:'ниже впадения Чон-Кемина', mouth:'измерен в устье', mountains:'измерен при выходе из гор', uchtepa:'измерен на посту Учтепа (Узбекистан)', upper:'измерен в верховьях', osh:'измерен на посту Тёлёйкён (Ош)', none:'место измерения не указано'},
+      qUnit:'м³/с — средний расход', kugart:'В этом бассейне находится научный полигон по оползням.',
+      postsT:'Гидропосты (нажмите, чтобы выбрать):', post:function(n,a,y){ return 'Гидропост: '+n+(a?' · водосбор '+a+' км²':'')+' · наблюдения '+y+' гг.'; }, srcOGH:function(no){ return '«Ресурсы поверхностных вод СССР. Основные гидрологические характеристики». Т. 14, вып. 1 (1967), табл. 3, пост № '+no; },
+      perm:function(kw){ return 'Каждый метр перепада высот при всей воде реки: <b>'+kw+'</b>'; },
+      hLbl:'Перепад высот (напор)', hHint:'Высота между водозабором и турбиной',
+      sLbl:'Вода для ГЭС', sHint:'Какая часть расхода реки забирается в трубу. Остальное остаётся в реке.',
+      pLbl:'Ориентировочная мощность ГЭС',
+      cls:{pico:'пико-ГЭС', micro:'микро-ГЭС', mini:'мини-ГЭС', small:'малая ГЭС', large:'крупная ГЭС'},
+      homes:function(n){ return 'Хватит примерно на '+n+' домов (при средней нагрузке)'; },
+      v:{pico:'Хватит на освещение нескольких домов или джайлоо.', micro:'Хватит, чтобы обеспечить электричеством небольшое горное село.', mini:'Хватит на несколько сёл или небольшое предприятие.', small:'Это малая ГЭС: для проекта нужны гидрологические и геологические изыскания и государственные разрешения.', large:'Это масштаб крупной ГЭС: нужно глубоко изучить влияние на реку, оползневую опасность и экологию.'},
+      kw:'кВт', mw:'МВт', m:'м', srcLbl:'Источник расхода: ',
+      specSum:'Для специалистов: как устроен расчёт',
+      spec1:'P = η · ρ · g · Q · Hn, где Q = средний расход реки × забираемая доля, Hn = 0,9 · H (потери в трубе 10%), η = 0,65. Средняя нагрузка одного дома 0,3 кВт. Классы: пико < 5 кВт, микро 5–100 кВт, мини 0,1–1 МВт, малая 1–30 МВт, крупная > 30 МВт.',
+      spec2:'Расходы — среднемноголетние значения, в основном из таблиц 5–9 учебного пособия «География Кыргызской Республики» (КРСУ, 2021); гидропосты бассейна Нарына — «Ресурсы поверхностных вод СССР. ОГХ», т. 14, вып. 1 (1967). Сары-Джаз: в тексте пособия 140 м³/с, в таблице 40 м³/с; поскольку только притоки Иныльчек (30) и Коолу (9,2) дают почти 40, принято 140. В створе ГЭС расход может быть меньше. Зимой расход рек Тянь-Шаня заметно ниже среднего. Граница: данные world-geojson на основе Natural Earth.',
+      org:'Учреждение «Научный центр энергоресурсов и геоэкологии Регионального отделения Национальной академии наук Кыргызской Республики при Президенте Кыргызской Республики»',
+      s1v:'48,6 км³', s1:'годовой сток рек Кыргызстана (≈1543 м³/с)', s2v:'142,5 млрд кВт·ч', s2:'гидроэнергетический потенциал в год', s3:'используется сейчас', s4:'освоено ресурсов малых рек',
+      statsrc:'Источник: Аламанов С.К. «Трансграничные водные ресурсы Киргизии» (по данным Атласа Киргизской ССР, гидрометслужбы и ИВПиГЭ НАН КР).',
+      hppTitle:'Действующие крупные ГЭС (расположение примерное)', mwU:'МВт',
+      basin:function(n,v,p){ return 'Бассейн: '+n+' — в Кыргызстане формируется '+v+' км³ воды в год ('+p+'% стока страны)'; },
+      geo:function(l,a){ return 'В пределах Кыргызстана: длина '+l+' км, бассейн '+a+' тыс. км²'; }, geoSrc:'Длина и бассейн: ',
+      idle:'Без касаний 2 минуты — возврат к началу', dec:',', th:' '
+    },
+    en: {
+      docTitle:'Rivers and hydro map', eyebrow:'River energy · map', title:'Rivers and hydro map',
+      lead:'Pick a river on the map: from its mean flow we work out how large a hydro plant it could support.',
+      mapLbl:'Map of Kyrgyzstan', chipsLbl:'List of rivers', mapTitle:'Rivers of Kyrgyzstan',
+      mapHint:'Tap a river', mapNote:'The border is accurate; river lines are schematic. Figures are long-term mean flows, measured at different points on each river.',
+      at:{kg:'mean flow within Kyrgyzstan', border:'measured at the border', afterck:'below the Chong-Kemin confluence', mouth:'measured at the mouth', mountains:'measured where it leaves the mountains', uchtepa:'measured at Uchtepa (Uzbekistan)', upper:'measured in the upper reaches', osh:'measured at Tölöykön (Osh)', none:'measuring point not stated'},
+      qUnit:'m³/s mean flow', kugart:'The research site for landslide studies is in this basin.',
+      postsT:'Gauging stations (tap to choose):', post:function(n,a,y){ return 'Gauging station: '+n+(a?' · catchment '+a+' km²':'')+' · records '+y; }, srcOGH:function(no){ return '“Surface Water Resources of the USSR. Basic Hydrological Characteristics”, vol. 14, issue 1 (1967), table 3, station no. '+no; },
+      perm:function(kw){ return 'Each metre of head, using all the river’s water: <b>'+kw+'</b>'; },
+      hLbl:'Height drop (head)', hHint:'Height between the intake and the turbine',
+      sLbl:'Water for the plant', sHint:'Share of the river’s flow sent into the pipe. The rest stays in the river.',
+      pLbl:'Approximate plant capacity',
+      cls:{pico:'pico hydro', micro:'micro hydro', mini:'mini hydro', small:'small hydro', large:'large hydro'},
+      homes:function(n){ return 'Enough for about '+n+' homes (average load)'; },
+      v:{pico:'Enough to light a few homes or a summer pasture camp.', micro:'Enough to supply a small mountain village with electricity.', mini:'Enough for several villages or a small enterprise.', small:'This is a small hydro plant: the project needs hydrological and geological surveys and state permits.', large:'This is large-hydro scale: its effects on the river, landslide hazard and ecology need detailed study.'},
+      kw:'kW', mw:'MW', m:'m', srcLbl:'Flow source: ',
+      specSum:'For specialists: how the calculation works',
+      spec1:'P = η · ρ · g · Q · Hn, where Q = mean river flow × share taken, Hn = 0.9 · H (10% pipe loss), η = 0.65. Average household load 0.3 kW. Classes: pico < 5 kW, micro 5–100 kW, mini 0.1–1 MW, small 1–30 MW, large > 30 MW.',
+      spec2:'Flows are long-term means, mostly from Tables 5–9 of the textbook “Geography of the Kyrgyz Republic” (KRSU, 2021); Naryn basin gauging stations are from “Surface Water Resources of the USSR. Basic Hydrological Characteristics”, vol. 14, issue 1 (1967). Sary-Jaz: the textbook text gives 140 m³/s and its table 40 m³/s; since the Engilchek (30) and Koolu (9.2) tributaries alone nearly reach 40, 140 is used. Flow at a plant site may be lower. In winter, Tian Shan rivers carry much less than the mean. Border: world-geojson data based on Natural Earth.',
+      org:'Institution “Research Center for Energy Resources and Geoecology of the Regional Branch of the National Academy of Sciences of the Kyrgyz Republic under the President of the Kyrgyz Republic”',
+      s1v:'48.6 km³', s1:'annual runoff of Kyrgyzstan’s rivers (≈1,543 m³/s)', s2v:'142.5 bn kWh', s2:'hydropower potential per year', s3:'currently used', s4:'of small-river hydropower developed',
+      statsrc:'Source: S.K. Alamanov, “Transborder water resources of Kirghizia” (based on the Atlas of the Kirghiz SSR, the hydrometeorological service and the NAS KR Institute of Water Problems and Hydropower).',
+      hppTitle:'Operating large hydro plants (approximate locations)', mwU:'MW',
+      basin:function(n,v,p){ return 'Basin: '+n+' — '+v+' km³ of water forms in Kyrgyzstan each year ('+p+'% of the country’s runoff)'; },
+      geo:function(l,a){ return 'Within Kyrgyzstan: '+l+' km long, basin '+a+' thousand km²'; }, geoSrc:'Length and basin: ',
+      idle:'After 2 minutes without a touch the page resets', dec:'.', th:','
+    }
+  };
+
+  var DEF = {river:'kogart', head:40, share:10, post:-1};
+  var st = Object.assign({}, DEF);
+  var lang = 'ky';
+  try { var sv = (location.search.match(/lang=(ru|ky|en)/)||[])[1] || localStorage.getItem('ges-map-lang'); if (sv && I18N[sv]) lang = sv; } catch(e){}
+  var $ = function(id){ return document.getElementById(id); };
+  var L = function(){ return I18N[lang]; };
+  var num = function(x, d){ var T = L(), s = x.toFixed(d), p = s.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, T.th); return p.join(T.dec); };
+  var NS = 'http://www.w3.org/2000/svg';
+  function px(c){ return [((c[0] - 69.1)*90.12), ((43.4 - c[1])*120)]; }
+  function pathD(pts, close){ return pts.map(function(c, i){ var p = px(c); return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ') + (close ? ' Z' : ''); }
+  function el(name, attrs, parent){ var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function power(kw){ var T = L(); return kw >= 1000 ? {v: num(kw/1000, kw < 10000 ? 1 : 0), u: T.mw} : {v: num(kw, kw < 10 ? 1 : 0), u: T.kw}; }
+  function riverById(id){ for (var i = 0; i < RIVERS.length; i++) if (RIVERS[i].id === id) return RIVERS[i]; }
+
+  var svg = $('map'), labelG, riversG;
+  function buildMap(){
+    el('path', {d: pathD(BORDER, true), fill: '#EFE7D6', stroke: '#8A7C66', 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg);
+    LAKES.forEach(function(l){ el('path', {d: pathD(l, true), fill: '#9DBACB', stroke: '#2E6684', 'stroke-width': 1}, svg); });
+    riversG = el('g', {}, svg);
+    RIVERS.forEach(function(r){
+      el('path', {d: pathD(r.p), class: 'river', id: 'rv-' + r.id, 'stroke-width': (1.4 + Math.sqrt(r.q)*0.26).toFixed(1)}, riversG);
+    });
+    CITIES.forEach(function(c){
+      var p = px(c.c);
+      if (c.cap) el('rect', {x: p[0]-5, y: p[1]-5, width: 10, height: 10, fill: '#1C1F23'}, svg);
+      else el('circle', {cx: p[0], cy: p[1], r: 4, fill: '#1C1F23'}, svg);
+    });
+    HPPS.forEach(function(h, i){
+      var p = px(h.c), r = 7 + Math.sqrt(h.mw)*0.18;
+      el('path', {d: 'M'+p[0]+' '+(p[1]-r)+' L'+(p[0]+r)+' '+(p[1]+r*0.8)+' L'+(p[0]-r)+' '+(p[1]+r*0.8)+' Z', fill: '#9E3B26', stroke: '#FFFFFF', 'stroke-width': 1.5}, svg);
+      var t = el('text', {x: p[0], y: p[1]+r*0.55, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#FFFFFF', 'font-family': 'IBM Plex Mono, monospace'}, svg); t.textContent = i + 1;
+    });
+    labelG = el('g', {'font-family': 'Golos Text, sans-serif'}, svg);
+    RIVERS.forEach(function(r){
+      var h = el('path', {d: pathD(r.p), class: 'hit', tabindex: 0, role: 'button', 'data-id': r.id}, svg);
+      h.addEventListener('click', function(){ select(r.id); });
+      h.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); select(r.id); } });
+    });
+  }
+  function drawLabels(){
+    var T = L(); labelG.innerHTML = '';
+    CITIES.forEach(function(c){
+      var p = px(c.c), t = el('text', {x: p[0] + 7, y: p[1] - 6, 'font-size': c.cap ? 15 : 13, 'font-weight': c.cap ? 600 : 400, fill: '#1C1F23'}, labelG); t.textContent = c.n[lang];
+    });
+    LAKE_NAMES.forEach(function(c){
+      var p = px(c.c), t = el('text', {x: p[0], y: p[1], 'font-size': 12, 'font-style': 'italic', fill: '#1F4A61', 'text-anchor': 'middle'}, labelG); t.textContent = c.n[lang];
+    });
+    var r = riverById(st.river), mid = r.p[Math.floor(r.p.length/2)], mp = px(mid);
+    var bg = el('rect', {fill: '#1C1F23'}, labelG);
+    var t = el('text', {x: mp[0], y: mp[1] - 14, 'font-size': 15, 'font-weight': 600, fill: '#FFFFFF', 'text-anchor': 'middle'}, labelG);
+    t.textContent = r.n[lang];
+    try { var b = t.getBBox(); bg.setAttribute('x', b.x - 6); bg.setAttribute('y', b.y - 3); bg.setAttribute('width', b.width + 12); bg.setAttribute('height', b.height + 6); } catch(e){}
+    $('mapTitle').textContent = T.mapTitle;
+  }
+  function buildChips(){
+    var box = $('chips'); box.innerHTML = '';
+    RIVERS.forEach(function(r){
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.id = r.id;
+      var s = document.createElement('span'); s.textContent = r.n[lang];
+      var cq = r.posts ? r.posts[r.posts.length - 1].q : r.q; var sm = document.createElement('small'); sm.textContent = num(cq, cq < 10 ? 1 : 0);
+      b.append(s, sm); b.addEventListener('click', function(){ select(r.id); }); box.appendChild(b);
+    });
+  }
+
+  function select(id){ st.river = id; st.post = -1; render(); }
+
+  function render(){
+    var T = L(), r = riverById(st.river);
+    RIVERS.forEach(function(x){ $('rv-' + x.id).classList.toggle('sel', x.id === r.id); });
+    riversG.appendChild($('rv-' + r.id));
+    document.querySelectorAll('#chips button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.id === r.id)); });
+    drawLabels();
+    $('head').value = st.head; $('share').value = st.share;
+    $('headOut').textContent = st.head + ' ' + T.m; $('shareOut').textContent = st.share + '%';
+    $('rName').textContent = r.n[lang];
+    var P = null, Q = r.q;
+    if (r.posts){ if (st.post < 0 || st.post >= r.posts.length) st.post = r.posts.length - 1; P = r.posts[st.post]; Q = P.q; }
+    $('rMeta').textContent = (P ? T.post(P.n[lang], P.area ? num(P.area, 0) : '', P.y) : T.at[r.at]) + (r.kugart ? ' · ' + T.kugart : '');
+    $('rQ').textContent = num(Q, Number.isInteger(Q) ? 0 : (Q < 10 ? 2 : 1)); $('rQu').textContent = T.qUnit;
+    var pb = $('posts'); pb.hidden = !(r.posts && r.posts.length > 1); pb.innerHTML = '';
+    if (!pb.hidden){
+      var t0 = document.createElement('div'); t0.className = 'pt'; t0.textContent = T.postsT; pb.appendChild(t0);
+      var mxq = Math.max.apply(null, r.posts.map(function(x){ return x.q; }));
+      r.posts.forEach(function(x, i){
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(i === st.post));
+        var nm = document.createElement('span'); nm.textContent = x.n[lang];
+        var qv = document.createElement('span'); qv.className = 'qv'; qv.textContent = num(x.q, Number.isInteger(x.q) ? 0 : 1) + ' м³/с';
+        var bar = document.createElement('span'); bar.className = 'bar'; var bi = document.createElement('i'); bi.style.width = (x.q/mxq*100) + '%'; bar.appendChild(bi);
+        b.append(nm, qv, bar); b.addEventListener('click', function(){ st.post = i; render(); }); pb.appendChild(b);
+      });
+    }
+    var perM = 9.81*Q*ETA, pm = power(perM);
+    $('perm').innerHTML = T.perm(pm.v + ' ' + pm.u);
+    var kw = 9.81*Q*(st.share/100)*HN*st.head*ETA, pw = power(kw);
+    $('pVal').textContent = pw.v; $('pUnit').textContent = pw.u;
+    var cls = kw < 5 ? 'pico' : kw < 100 ? 'micro' : kw < 1000 ? 'mini' : kw < 30000 ? 'small' : 'large';
+    $('pChip').textContent = T.cls[cls];
+    $('homes').textContent = T.homes(num(Math.floor(kw/HOME), 0));
+    $('verdict').textContent = T.v[cls];
+    $('rGeo').hidden = !r.len; if (r.len) $('rGeo').textContent = T.geo(r.len, num(r.area, 1));
+    var bs = BASINS[RBASIN[r.id]]; $('rBasin').textContent = T.basin(bs.n[lang], num(bs.v, bs.v < 10 ? 2 : 1), num(bs.p, 1));
+    var src = $('src'); src.textContent = T.srcLbl;
+    if (P) { src.appendChild(document.createTextNode(T.srcOGH(P.no))); } else if (r.src[1]) { var a = document.createElement('a'); a.href = r.src[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.src[0]; src.appendChild(a); } else { src.appendChild(document.createTextNode(r.src[0])); }
+    if (r.len){ src.appendChild(document.createElement('br')); src.appendChild(document.createTextNode(T.geoSrc)); var a2 = document.createElement('a'); a2.href = 'https://www.advantour.com/rus/kyrgyzstan/nature/rivers.htm'; a2.target = '_blank'; a2.rel = 'noopener'; a2.textContent = 'advantour.com — Реки Кыргызстана'; src.appendChild(a2); }
+  }
+
+  function applyLang(){
+    var T = L();
+    document.documentElement.lang = lang; document.title = T.docTitle;
+    document.querySelectorAll('[data-i18n]').forEach(function(e){ var v = T[e.dataset.i18n]; if (typeof v === 'string') e.textContent = v; });
+    document.querySelectorAll('[data-i18n-label]').forEach(function(e){ e.setAttribute('aria-label', T[e.dataset.i18nLabel]); });
+    document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+    document.querySelectorAll('.hit').forEach(function(h){ h.setAttribute('aria-label', riverById(h.dataset.id).n[lang]); });
+    var hl = $('hppList'); hl.innerHTML = '';
+    HPPS.forEach(function(h, i){ var d = document.createElement('div'), b = document.createElement('i'), s2 = document.createElement('span'); b.textContent = i + 1; s2.textContent = h.n[lang] + ' — ' + num(h.mw, 0) + ' ' + T.mwU; d.append(b, s2); hl.appendChild(d); });
+    buildChips(); render();
+  }
+
+  $('head').addEventListener('input', function(e){ st.head = +e.target.value; render(); });
+  $('share').addEventListener('input', function(e){ st.share = +e.target.value; render(); });
+  document.querySelectorAll('.lang button').forEach(function(b){ b.addEventListener('click', function(){ lang = b.dataset.lang; try { localStorage.setItem('ges-map-lang', lang); } catch(e){} applyLang(); }); });
+
+  var idle;
+  function touch(){ clearTimeout(idle); idle = setTimeout(function(){ st = Object.assign({}, DEF); render(); }, 120000); }
+  ['pointerdown','keydown','input'].forEach(function(ev){ document.addEventListener(ev, touch, {passive:true}); });
+  touch();
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); } catch(e){}
+
+  buildMap(); applyLang();
+})();
+</script>
+</body></html>
