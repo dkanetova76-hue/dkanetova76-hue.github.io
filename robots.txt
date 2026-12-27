@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /teacher.html
+Disallow: /isu-trainer/teacher.html
+
+Sitemap: https://kanetova.kg/sitemap.xml
